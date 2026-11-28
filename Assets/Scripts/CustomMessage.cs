@@ -1,3 +1,4 @@
+using UnityEngine;
 using UnityEngine.EventSystems;
 
 public static class CustomMessage {
@@ -8,6 +9,7 @@ public static class CustomMessage {
     
     public class CustomCardData {
         public CardComponent cardComponent;
+        public Vector2 position = new(0f,0f);
     }
     
     public class CustomHandData {
@@ -16,11 +18,15 @@ public static class CustomMessage {
     
     public class CustomStackData {
         public CardStackComponent stackComponent;
+        public Vector2 position = new(0f,0f);
     }
 
     public interface IMessageCardToGame : IEventSystemHandler {
         void SelectedCard(CustomData<CustomCardData> eventData);
         void CardDrawn(CustomData<CustomStackData> eventData);
+        void RightClickDeck(CustomData<CustomStackData> eventData);
+        void RightClickDiscard(CustomData<CustomStackData> eventData);
+        void RightClickCard(CustomData<CustomCardData> eventData);
     } 
      
     public interface IMessageHandToGame : IEventSystemHandler {

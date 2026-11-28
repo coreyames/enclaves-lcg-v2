@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using static CustomMessage;
 
-public class CardComponent : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler, IPointerExitHandler {
+public class CardComponent : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler {
     public static readonly float DefaultCardScale = 0.2f;
     public Card CardData { get; set; }
     public TextMeshProUGUI TitleTMP { get; set; }
@@ -30,10 +30,11 @@ public class CardComponent : MonoBehaviour, IPointerDownHandler, IPointerEnterHa
         return;
     }
 
-    private CustomData<CustomCardData> MessageData() {
+    private CustomData<CustomCardData> MessageData(PointerEventData eventData) {
         CustomData<CustomCardData> customData = new(null);
         CustomCardData value = new() {
-            cardComponent = this
+            cardComponent = this,
+            position = eventData.position
         };
         customData.CustomDataValue = value;
         return customData;
@@ -47,7 +48,7 @@ public class CardComponent : MonoBehaviour, IPointerDownHandler, IPointerEnterHa
         if (gameObject == pressRaycastObject
             || gameObject == pressRaycastObject.transform.parent.gameObject 
             || gameObject == pressRaycastObject.transform.parent.gameObject.transform.parent.gameObject) {
-            ExecuteEvents.Execute<IMessageCardToGame>(Game.BoardGameObject, eventData, (x,y)=>x.SelectedCard(MessageData()));
+            ExecuteEvents.Execute<IMessageCardToGame>(Game.BoardGameObject, eventData, (x,y)=>x.SelectedCard(MessageData(eventData)));
         }
         return;
     }
@@ -63,7 +64,7 @@ public class CardComponent : MonoBehaviour, IPointerDownHandler, IPointerEnterHa
     public void OnPointerEnter(PointerEventData eventData) {
         if (IsInHand) {
             GameObject parent = gameObject.transform.parent.gameObject;
-            ExecuteEvents.Execute<IMessageCardToHand>(parent, eventData, (x,y)=>x.HoveredCard(MessageData()));
+            ExecuteEvents.Execute<IMessageCardToHand>(parent, eventData, (x,y)=>x.HoveredCard(MessageData(eventData)));
         }
         return;
     }
@@ -71,8 +72,23 @@ public class CardComponent : MonoBehaviour, IPointerDownHandler, IPointerEnterHa
     public void OnPointerExit(PointerEventData eventData) {
         if (IsInHand) {
             GameObject parent = gameObject.transform.parent.gameObject;
-            ExecuteEvents.Execute<IMessageCardToHand>(parent, eventData, (x,y)=>x.ExitHoveredCard(MessageData()));
+            ExecuteEvents.Execute<IMessageCardToHand>(parent, eventData, (x,y)=>x.ExitHoveredCard(MessageData(eventData)));
         }
         return;
+    }
+
+    public void OnPointerClick(PointerEventData eventData) {
+        CardStackComponent possibleStack = gameObject.transform.parent.GetComponent<CardStackComponent>();
+        if (eventData.button == PointerEventData.InputButton.Right) {
+            if (possibleStack != null) {
+                possibleStack.OnPointerClick(eventData);
+            } else {
+                ExecuteEvents.Execute<IMessageCardToGame>(Game.BoardGameObject, eventData, (x,y)=>x.RightClickCard(MessageData(eventData)));
+            }
+        } else if (eventData.button == PointerEventData.InputButton.Left && eventData.clickCount == 2) {
+            if (possibleStack != null) {
+                possibleStack.OnPointerClick(eventData);
+            }
+        }
     }
 }

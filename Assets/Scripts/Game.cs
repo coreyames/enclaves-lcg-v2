@@ -8,18 +8,21 @@ using static CustomMessage;
 using UnityEngine.EventSystems;
 
 public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDragHandler, 
-    IPointerDownHandler, IPointerUpHandler, IBeginDragHandler, IEndDragHandler,
-    IPointerClickHandler {
+    IPointerDownHandler, IPointerUpHandler, IBeginDragHandler, IEndDragHandler {
     private readonly string DataPath = "data.json";
     private readonly string CardPrefabPath = "Prefabs/CardPanel";
     private readonly string ViewCardStackPrefabPath = "Prefabs/ViewCardStackPanel";
     private readonly string CardClickMenuPrefabPath = "Prefabs/CardMenuPanel";
-    private readonly string StackClickMenuPrefabPath = "Prefabs/StackMenuPanel";
+    private readonly string DeckClickMenuPrefabPath = "Prefabs/DeckMenuPanel";
+    private readonly string DiscardClickMenuPrefabPath = "Prefabs/DiscardMenuPanel";
     public List<Event> Events { get; set; } 
     public List<Card> Cards { get; set; }
     public static GameObject BoardGameObject;
     public GameObject CardPrefab { get; set; }
     public GameObject ViewCardStackPrefab { get; set; }
+    public GameObject CardClickMenuPrefab { get; set; }
+    public GameObject DeckClickMenuPrefab { get; set; }
+    public GameObject DiscardClickMenuPrefab { get; set; }
     public CardComponent CurrentSelectedCard;
     public CardComponent CurrentHeldCard; 
     public ViewCardStackComponent HeldCardParentHand;
@@ -37,8 +40,7 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
         public ViewCardStackComponent HandComponent;
     
         public int GetCount(string resourceName) {
-            return resourceName switch
-            {
+            return resourceName switch {
                 "Personnel"   => CountsComponent.Personnel.GetValue(),
                 "Survivalist" => CountsComponent.Survivalist.GetValue(),
                 "Mechanic"    => CountsComponent.Mechanic.GetValue(),
@@ -83,8 +85,11 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
     public Player Player3;
     
     public void Awake() {
-        CardPrefab          = Resources.Load<GameObject>(CardPrefabPath);
-        ViewCardStackPrefab = Resources.Load<GameObject>(ViewCardStackPrefabPath);
+        CardPrefab             = Resources.Load<GameObject>(CardPrefabPath);
+        ViewCardStackPrefab    = Resources.Load<GameObject>(ViewCardStackPrefabPath);
+        CardClickMenuPrefab    = Resources.Load<GameObject>(CardClickMenuPrefabPath);
+        DeckClickMenuPrefab    = Resources.Load<GameObject>(DeckClickMenuPrefabPath);
+        DiscardClickMenuPrefab = Resources.Load<GameObject>(DiscardClickMenuPrefabPath);
         return;
     }
 
@@ -231,6 +236,9 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
                         HeldCardParentHand.RemoveCard(CurrentHeldCard.CardData);
                         CurrentHeldCard.IsInHand = false;
                     }
+                    /*
+                    
+                    */
                     break;            
                 }
             }
@@ -259,58 +267,65 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
         // placehold impl required for other pointer event handlers
         return;
     }
-    public void OnPointerClick(PointerEventData eventData) {
-        // left -1 right -2 middle -3
-        if (eventData.pointerId == -2) {
-            List<RaycastResult> results = new();
-            EventSystem.current.RaycastAll(eventData, results);
-            int idx = results.FindIndex((r)=>{
-                return r.gameObject.name == "Deck";
-            });
-            if (idx > -1) {
-                // right click deck
-                // create menu and return
-                return;
-            } 
-            idx = results.FindIndex((r)=>{
-                return r.gameObject.name == "Discard";
-            });
-            if (idx > -1) {
-                // right click discard
-                // create menu and return
-                return;
-            } 
-            idx = results.FindIndex((r)=>{
-                return r.gameObject.GetComponent<CardComponent>() != null;
-            });
-            if (idx > -1) {
-                // right click on a card
-                // create menu and return
-                return;
-            } 
-            
-        }  
-        return;
-    }
     
     public void CardDrawn(CustomData<CustomStackData> eventData) {
         CardStackComponent stackComponent = eventData.CustomDataValue.stackComponent;
-        Card card = stackComponent.TakeTopCard();
-        
-        ViewCardStackComponent handComponent = null;
-        if (stackComponent == Player1.DeckComponent) {
-            handComponent = Player1.HandComponent;
-        } else if (stackComponent == Player2.DeckComponent) {
-            handComponent = Player2.HandComponent;
-        } else if (stackComponent == Player3.DeckComponent) {
-            handComponent = Player3.HandComponent;
-        }
-        
-        if (handComponent != null) {
-            handComponent.AddCard(card);
+        Card card = stackComponent.TakeTopCard(); 
+        Player player = FindPlayerFromStack(stackComponent);
+        if (player != null) {
+            player.HandComponent.AddCard(card);
         } else{
             Debug.Log("CardDrawn: could not match provided stack to player hand"); 
         }
         return;
+    }
+    
+    public void RightClickDeck(CustomData<CustomStackData> eventData) {
+        CardStackComponent deck = eventData.CustomDataValue.stackComponent;
+        Player player = FindPlayerFromStack(deck);
+        GameObject menuObject = Instantiate(DeckClickMenuPrefab);
+        DeckClickMenuPanel menu = menuObject.GetComponent<DeckClickMenuPanel>();
+        menu.TargetDiscard = player.DiscardComponent;
+        menu.TargetHand = player.HandComponent;
+        menuObject.transform.SetParent(deck.transform);
+        menuObject.transform.localPosition = new(0f, -820f);
+        Vector2 pos = menuObject.transform.localPosition;
+        if (player == Player1) {
+            menuObject.transform.localPosition = new(pos.x, 1450f);
+        }
+        menuObject.transform.SetParent(BoardGameObject.transform);
+        return;
+    }
+    
+    public void RightClickDiscard(CustomData<CustomStackData> eventData) {
+        CardStackComponent discard = eventData.CustomDataValue.stackComponent;
+        Player player = FindPlayerFromStack(discard);
+        GameObject menuObject = Instantiate(DiscardClickMenuPrefab);
+        DiscardClickMenuPanel menu = menuObject.GetComponent<DiscardClickMenuPanel>();
+        menu.TargetDeck= player.DeckComponent;
+        menuObject.transform.SetParent(discard.transform);
+        menuObject.transform.localPosition = new(0f, -820f);
+        Vector2 pos = menuObject.transform.localPosition;
+        if (player == Player1) {
+            menuObject.transform.localPosition = new(pos.x, 1450f);
+        }
+        return;
+    }
+   
+    // for testing, right clicking a card will use player1 stacks and hand
+    // probably need a simliar ownership reference for when cards on board 
+    public void RightClickCard(CustomData<CustomCardData> eventData) {
+        return;
+    }
+    
+    public Player FindPlayerFromStack(CardStackComponent stackComponent) {
+        if (stackComponent == Player1.DeckComponent || stackComponent == Player1.DiscardComponent) {
+            return Player1;
+        } else if (stackComponent == Player2.DeckComponent || stackComponent == Player2.DiscardComponent) {
+            return Player2;
+        } else if (stackComponent == Player3.DeckComponent || stackComponent == Player3.DiscardComponent) {
+            return Player3; 
+        }
+        return null;
     }
 }

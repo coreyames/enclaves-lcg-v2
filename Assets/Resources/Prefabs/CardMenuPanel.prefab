@@ -571,7 +571,7 @@ GameObject:
   - component: {fileID: 1193720256117188387}
   - component: {fileID: 2990343969497290741}
   m_Layer: 5
-  m_Name: Flip
+  m_Name: FlipButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1669,6 +1669,7 @@ GameObject:
   - component: {fileID: 1741164199019251552}
   - component: {fileID: 8395894608854710910}
   - component: {fileID: 163579139996234227}
+  - component: {fileID: 7315567358046083032}
   m_Layer: 5
   m_Name: CardMenuPanel
   m_TagString: Untagged
@@ -1740,6 +1741,20 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &7315567358046083032
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7369884373218010052}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f2eb20e866700d47aa4bc66837ded3f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CardClickMenuPanel
+  TargetDeck: {fileID: 0}
+  TargetDiscard: {fileID: 0}
 --- !u!1 &7506829288086839863
 GameObject:
   m_ObjectHideFlags: 0
@@ -1753,7 +1768,7 @@ GameObject:
   - component: {fileID: 5935878703753235611}
   - component: {fileID: 4724228245934411846}
   m_Layer: 5
-  m_Name: Rotate
+  m_Name: RotateButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

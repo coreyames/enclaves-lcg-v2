@@ -134,20 +134,26 @@ public class CardStackComponent : MonoBehaviour, IPointerClickHandler {
         return;
     }
    
-    private CustomData<CustomStackData> MessageData() {    
+    private CustomData<CustomStackData> MessageData(PointerEventData eventData) {    
         CustomData<CustomStackData> customData = new(null);
         CustomStackData value = new() {
-            stackComponent = this
+            stackComponent = this,
+            position = eventData.position
         };
         customData.CustomDataValue = value;
         return customData;
     } 
-   
+  
+    // this is most often actually called in cardcomp's onclick, when it is a TopCard
     public void OnPointerClick(PointerEventData eventData) {
-        if (eventData.clickCount == 2 && !gameObject.name.Contains("Discard")) {
+        if (eventData.button == PointerEventData.InputButton.Left && eventData.clickCount == 2 && !gameObject.name.Contains("Discard")) {
             if (Cards.Count > 0) {
-                ExecuteEvents.Execute<IMessageCardToGame>(Game.BoardGameObject, eventData, (x,y)=>x.CardDrawn(MessageData()));
+                ExecuteEvents.Execute<IMessageCardToGame>(Game.BoardGameObject, eventData, (x,y)=>x.CardDrawn(MessageData(eventData)));
             }
+        } else if (eventData.button == PointerEventData.InputButton.Right && gameObject.name.Contains("Deck")) {
+            ExecuteEvents.Execute<IMessageCardToGame>(Game.BoardGameObject, eventData, (x,y)=>x.RightClickDeck(MessageData(eventData))); 
+        } else if (eventData.button == PointerEventData.InputButton.Right && gameObject.name.Contains("Discard")) {
+            ExecuteEvents.Execute<IMessageCardToGame>(Game.BoardGameObject, eventData, (x,y)=>x.RightClickDiscard(MessageData(eventData)));    
         }
         return;
     }
