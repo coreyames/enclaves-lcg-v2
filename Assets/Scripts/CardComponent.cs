@@ -87,6 +87,7 @@ public class CardComponent : MonoBehaviour, IPointerDownHandler, IPointerEnterHa
             }
         } else if (eventData.button == PointerEventData.InputButton.Left && eventData.clickCount == 2) {
             if (possibleStack != null) {
+                eventData.displayIndex = 1; // this is the draw count, again, because i am awful. see deckclickmenu
                 possibleStack.OnPointerClick(eventData);
             }
         }

@@ -1,16 +1,21 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public class DeckClickMenuPanel : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerClickHandler {
     public Button DrawButton { get; set; }
+    public TMP_InputField DrawValueTMP { get; set; }
     public Button ViewContentsButton { get; set; }
     public Button ShuffleButton { get; set; }
     public Button ToDiscardButton { get; set; }
+    public TMP_InputField DiscardValueTMP { get; set; }
     public Button FlipTopButton { get; set; }
     public Button DiscardShuffleButton { get; set; }
     public CardStackComponent TargetDiscard { get; set; }
     public ViewCardStackComponent TargetHand { get; set; }
+    public CardStackComponent ParentDeck { get; set; }
+    public GameObject ViewCardStackPrefab { get; set; }
     
     public void Awake() {
         DrawButton           = GameObject.Find("DrawButton").GetComponent<Button>();
@@ -19,31 +24,45 @@ public class DeckClickMenuPanel : MonoBehaviour, IPointerDownHandler, IPointerUp
         ToDiscardButton      = GameObject.Find("ToDiscardButton").GetComponent<Button>();
         FlipTopButton        = GameObject.Find("FlipTopButton").GetComponent<Button>();
         DiscardShuffleButton = GameObject.Find("DiscardShuffleButton").GetComponent<Button>();
+        DrawValueTMP         = DrawButton.gameObject.transform.Find("InputValue").GetComponent<TMP_InputField>();
+        DiscardValueTMP      = DrawButton.gameObject.transform.Find("InputValue").GetComponent<TMP_InputField>();
+        ViewCardStackPrefab  = Game.BoardGameObject.GetComponent<Game>().ViewCardStackPrefab;
+         
     }
     
     public void Start() {
-        if (TargetDiscard == null || TargetHand == null) {
-            Debug.Log("discard or hand target missing");
+        if (TargetDiscard == null ) {
+            Debug.Log("discard target missing");   
         }
+        else if (TargetHand == null) {
+            Debug.Log("hand target missing");
+        } else if (ParentDeck == null) {
+            Debug.Log("parent deck reference missing");
+        }
+        
+        DrawButton.onClick.AddListener(() => {
+            HandleDraw();
+        });
+        ViewContentsButton.onClick.AddListener(() => {
+            HandleViewContents();
+        });
+        ShuffleButton.onClick.AddListener(() => {
+            HandleShuffle();
+        });
+        ToDiscardButton.onClick.AddListener(() => {
+            HandleDraw();
+        });
+        FlipTopButton.onClick.AddListener(() => {
+            HandleToDiscard();
+        });
+        DiscardShuffleButton.onClick.AddListener(() => {
+            HandleShuffleWithDiscard();
+        });
         return;
     }
     
     public void OnPointerClick(PointerEventData eventData) {
-        if (eventData.pointerClick == DrawButton.gameObject) {
-            HandleDraw();                
-        } else if (eventData.pointerClick == ViewContentsButton.gameObject) {
-            HandleViewContents();
-        } else if (eventData.pointerClick == ShuffleButton.gameObject) {
-            HandleShuffle();
-        } else if (eventData.pointerClick == ToDiscardButton.gameObject) {
-            HandleToDiscard();
-        } else if (eventData.pointerClick == FlipTopButton.gameObject) {
-            HandleFlipTop();
-        } else if (eventData.pointerClick == DiscardShuffleButton.gameObject) {
-            HandleDiscardShuffle();
-        }
-        
-        return;
+        Debug.Log("hello");
     }
 
     public void OnPointerDown(PointerEventData eventData) {
@@ -55,14 +74,35 @@ public class DeckClickMenuPanel : MonoBehaviour, IPointerDownHandler, IPointerUp
     }
     
     public void HandleDraw() {
+        // get card count from input
+        PointerEventData eventData = new(null)
+        {
+            button = PointerEventData.InputButton.Left,
+            clickCount = 2
+            
+        };
+        Debug.Log(DrawValueTMP.text);
+        int drawCount =  int.Parse(DrawValueTMP.text.Trim());
+        if (drawCount > 0) {
+            // yeah im hijacking this field for draw count now, sue me,
+            // i don't feel like fixing my types
+            eventData.displayIndex = drawCount;
+        }
+        ParentDeck.OnPointerClick(eventData);
         return;
     }
     
     public void HandleViewContents() {
+        GameObject viewStackObject = Instantiate(ViewCardStackPrefab);
+        viewStackObject.transform.SetParent(Game.BoardGameObject.transform);
+        viewStackObject.transform.localPosition = gameObject.transform.localPosition;
+        viewStackObject.GetComponent<ViewCardStackComponent>().Cards = ParentDeck.Cards
+            .ConvertAll(Game.BoardGameObject.GetComponent<Game>().CloneCardsListFunc);
         return;
     }
     
     public void HandleShuffle() {
+        
         return;
     }
     
@@ -74,7 +114,7 @@ public class DeckClickMenuPanel : MonoBehaviour, IPointerDownHandler, IPointerUp
         return;
     }
     
-    public void HandleDiscardShuffle() {
+    public void HandleShuffleWithDiscard() {
         return;
     }    
 }

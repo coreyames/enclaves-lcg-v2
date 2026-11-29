@@ -61,6 +61,12 @@ public class ViewCardStackComponent : MonoBehaviour, IPointerDownHandler, IMessa
         return Cards.Count;
     }
     
+    public int AddCards(List<Card> cards) {
+        Cards.AddRange(cards);
+        UpdateHandUI();
+        return Cards.Count;
+    }
+    
     public void RemoveCard(Card card) {
         Cards.Remove(card);
         UpdateHandUI();

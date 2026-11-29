@@ -173,7 +173,7 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
         return;
     }
     
-    private Card CloneCardsListFunc(Card card) {
+    public Card CloneCardsListFunc(Card card) {
         Card _card = Card.CreateInstance<Card>();
         JsonConvert.PopulateObject(JsonConvert.SerializeObject(card), _card);
         return _card;
@@ -270,10 +270,10 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
     
     public void CardDrawn(CustomData<CustomStackData> eventData) {
         CardStackComponent stackComponent = eventData.CustomDataValue.stackComponent;
-        Card card = stackComponent.TakeTopCard(); 
+        List<Card> cards = stackComponent.Draw(eventData.CustomDataValue.drawCount);
         Player player = FindPlayerFromStack(stackComponent);
         if (player != null) {
-            player.HandComponent.AddCard(card);
+            player.HandComponent.AddCards(cards);
         } else{
             Debug.Log("CardDrawn: could not match provided stack to player hand"); 
         }
@@ -285,6 +285,7 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
         Player player = FindPlayerFromStack(deck);
         GameObject menuObject = Instantiate(DeckClickMenuPrefab);
         DeckClickMenuPanel menu = menuObject.GetComponent<DeckClickMenuPanel>();
+        menu.ParentDeck = deck; 
         menu.TargetDiscard = player.DiscardComponent;
         menu.TargetHand = player.HandComponent;
         menuObject.transform.SetParent(deck.transform);

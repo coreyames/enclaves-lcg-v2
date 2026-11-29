@@ -19,6 +19,7 @@ public static class CustomMessage {
     public class CustomStackData {
         public CardStackComponent stackComponent;
         public Vector2 position = new(0f,0f);
+        public int drawCount = 0;
     }
 
     public interface IMessageCardToGame : IEventSystemHandler {

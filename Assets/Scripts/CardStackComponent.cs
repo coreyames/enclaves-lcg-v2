@@ -88,7 +88,9 @@ public class CardStackComponent : MonoBehaviour, IPointerClickHandler {
     
     public List<Card> Draw(int n) {
         if (n > 0) {
-            return (List<Card>)Cards.Take(n);
+            List<Card> drawnCards = Cards.Take(n).Cast<Card>().ToList<Card>();
+            UpdateStackUI();
+            return drawnCards;
         } else {
             return new List<Card>();
         }
@@ -138,16 +140,19 @@ public class CardStackComponent : MonoBehaviour, IPointerClickHandler {
         CustomData<CustomStackData> customData = new(null);
         CustomStackData value = new() {
             stackComponent = this,
-            position = eventData.position
+            position = eventData.position,
+            drawCount = eventData.displayIndex
         };
         customData.CustomDataValue = value;
         return customData;
     } 
   
     // this is most often actually called in cardcomp's onclick, when it is a TopCard
+    // or when a draw action is sent back from a menu
     public void OnPointerClick(PointerEventData eventData) {
         if (eventData.button == PointerEventData.InputButton.Left && eventData.clickCount == 2 && !gameObject.name.Contains("Discard")) {
-            if (Cards.Count > 0) {
+            // displayIndex in this case is holding the draw count, because i am the worst
+            if (Cards.Count >= eventData.displayIndex) {
                 ExecuteEvents.Execute<IMessageCardToGame>(Game.BoardGameObject, eventData, (x,y)=>x.CardDrawn(MessageData(eventData)));
             }
         } else if (eventData.button == PointerEventData.InputButton.Right && gameObject.name.Contains("Deck")) {
