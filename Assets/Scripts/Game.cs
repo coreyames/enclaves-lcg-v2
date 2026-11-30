@@ -207,9 +207,9 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
     private void HandleMouseEndEvents(PointerEventData eventData) {
         CurrentSelectedCard = null;
         CurrentHeldHandComponent = null;
+        List<RaycastResult> results = new();
+        EventSystem.current.RaycastAll(eventData, results);
         if (CurrentHeldCard != null) {
-            List<RaycastResult> results = new();
-            EventSystem.current.RaycastAll(eventData, results);
             for (int i = 0; i < results.Count; i++) {
                 RaycastResult result = results[i];
                 if (result.gameObject.name.Contains("ViewCardStackPanel")) {
@@ -237,12 +237,32 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
                         CurrentHeldCard.IsInHand = false;
                     }
                     /*
-                    
+                     
                     */
                     break;            
                 }
             }
+        } else {
+            DeckClickMenuPanel deckMenu = gameObject.GetComponentInChildren<DeckClickMenuPanel>();
+            DiscardClickMenuPanel discardMenu = gameObject.GetComponentInChildren<DiscardClickMenuPanel>();
+            bool closeDeckMenu = deckMenu != null; 
+            bool closeDiscardMenu = discardMenu != null; 
+            for (int i = 0; i < results.Count; i++) {
+                if (results[i].gameObject.name.Contains("DeckMenu")) {
+                    closeDeckMenu = false;
+                }
+                if (results[i].gameObject.name.Contains("DiscardMenu")) {
+                    closeDeckMenu = false;
+                }
+            }
+            if (closeDeckMenu) {
+                Destroy(deckMenu.gameObject);
+            }
+            if (closeDiscardMenu) {
+                Destroy(discardMenu.gameObject);
+            }
         }
+        
         CurrentHeldCard = null;
         HeldCardParentHand = null;
         return; 

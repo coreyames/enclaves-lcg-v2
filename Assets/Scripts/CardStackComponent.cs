@@ -88,7 +88,8 @@ public class CardStackComponent : MonoBehaviour, IPointerClickHandler {
     
     public List<Card> Draw(int n) {
         if (n > 0) {
-            List<Card> drawnCards = Cards.Take(n).Cast<Card>().ToList<Card>();
+            List<Card> drawnCards = Cards.Take(n).Cast<Card>().ToList();
+            Cards.RemoveRange(0, n);
             UpdateStackUI();
             return drawnCards;
         } else {
