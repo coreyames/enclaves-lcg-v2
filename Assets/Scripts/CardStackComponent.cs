@@ -152,8 +152,7 @@ public class CardStackComponent : MonoBehaviour, IPointerClickHandler {
     // or when a draw action is sent back from a menu
     public void OnPointerClick(PointerEventData eventData) {
         if (eventData.button == PointerEventData.InputButton.Left && eventData.clickCount == 2 && !gameObject.name.Contains("Discard")) {
-            // displayIndex in this case is holding the draw count, because i am the worst
-            if (Cards.Count >= eventData.displayIndex) {
+            if ( eventData is DeckClickMenuPanel.HandleDrawEventData data && data.DrawCount > Cards.Count) {
                 ExecuteEvents.Execute<IMessageCardToGame>(Game.BoardGameObject, eventData, (x,y)=>x.CardDrawn(MessageData(eventData)));
             }
         } else if (eventData.button == PointerEventData.InputButton.Right && gameObject.name.Contains("Deck")) {

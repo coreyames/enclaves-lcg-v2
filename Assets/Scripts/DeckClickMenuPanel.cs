@@ -73,20 +73,22 @@ public class DeckClickMenuPanel : MonoBehaviour, IPointerDownHandler, IPointerUp
         return;
     }
     
+    public class HandleDrawEventData : PointerEventData {
+        public int DrawCount { get; set; } = 0; 
+        public HandleDrawEventData(EventSystem eventSystem) : base(eventSystem) {}
+    }
+    
     public void HandleDraw() {
-        // get card count from input
-        PointerEventData eventData = new(null)
+        Debug.Log(DrawValueTMP.text);
+        int drawCount =  int.Parse(DrawValueTMP.text.Trim());
+        HandleDrawEventData eventData = new(null)
         {
             button = PointerEventData.InputButton.Left,
             clickCount = 2
-            
+        
         };
-        Debug.Log(DrawValueTMP.text);
-        int drawCount =  int.Parse(DrawValueTMP.text.Trim());
         if (drawCount > 0) {
-            // yeah im hijacking this field for draw count now, sue me,
-            // i don't feel like fixing my types
-            eventData.displayIndex = drawCount;
+            eventData.DrawCount = drawCount;
         }
         ParentDeck.OnPointerClick(eventData);
         return;
