@@ -99,15 +99,27 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
         GameObject p1panel = GameObject.Find("BotLeftPanel");
         GameObject p2panel = GameObject.Find("TopLeftPanel");
         GameObject p3panel = GameObject.Find("TopRightPanel");
+        
         GameObject p1handObject = Instantiate(ViewCardStackPrefab);
         p1handObject.transform.SetParent(BoardGameObject.transform);
         p1handObject.transform.localPosition = p1panel.transform.localPosition + handStartOffset;
+        p1handObject.GetComponent<ViewCardStackComponent>().IsHand = true;
+        p1handObject.GetComponent<ViewCardStackComponent>().PlayerName = "Player1";
+        p1handObject.GetComponent<ViewCardStackComponent>().StackName = "Hand";
+        
         GameObject p2handObject = Instantiate(ViewCardStackPrefab);
         p2handObject.transform.SetParent(BoardGameObject.transform);
         p2handObject.transform.localPosition = p2panel.transform.localPosition + handStartOffset;
+        p2handObject.GetComponent<ViewCardStackComponent>().IsHand = true;
+        p2handObject.GetComponent<ViewCardStackComponent>().PlayerName = "Player2";
+        p2handObject.GetComponent<ViewCardStackComponent>().StackName = "Hand";
+        
         GameObject p3handObject = Instantiate(ViewCardStackPrefab);
         p3handObject.transform.SetParent(BoardGameObject.transform);
         p3handObject.transform.localPosition = p3panel.transform.localPosition + handStartOffset;
+        p3handObject.GetComponent<ViewCardStackComponent>().IsHand = true;
+        p3handObject.GetComponent<ViewCardStackComponent>().PlayerName = "Player3";
+        p3handObject.GetComponent<ViewCardStackComponent>().StackName = "Hand";
         
         Player1 = new Player {
             Name             = "Player1-BottomLeft",
@@ -305,6 +317,7 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
         Player player = FindPlayerFromStack(deck);
         GameObject menuObject = Instantiate(DeckClickMenuPrefab);
         DeckClickMenuPanel menu = menuObject.GetComponent<DeckClickMenuPanel>();
+        menu.PlayerName = player.Name;
         menu.ParentDeck = deck; 
         menu.TargetDiscard = player.DiscardComponent;
         menu.TargetHand = player.HandComponent;
@@ -333,7 +346,7 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
         return;
     }
    
-    // for testing, right clicking a card will use player1 stacks and hand
+    // for testing, right clicking a card will use player1 stacks and hand for targets
     // probably need a simliar ownership reference for when cards on board 
     public void RightClickCard(CustomData<CustomCardData> eventData) {
         return;

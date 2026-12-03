@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -15,7 +16,8 @@ public class DeckClickMenuPanel : MonoBehaviour, IPointerDownHandler, IPointerUp
     public CardStackComponent TargetDiscard { get; set; }
     public ViewCardStackComponent TargetHand { get; set; }
     public CardStackComponent ParentDeck { get; set; }
-    public GameObject ViewCardStackPrefab { get; set; }
+    public string PlayerName { get; set; }
+    private GameObject ViewCardStackPrefab { get; set; }
     
     public void Awake() {
         DrawButton           = GameObject.Find("DrawButton").GetComponent<Button>();
@@ -25,7 +27,7 @@ public class DeckClickMenuPanel : MonoBehaviour, IPointerDownHandler, IPointerUp
         FlipTopButton        = GameObject.Find("FlipTopButton").GetComponent<Button>();
         DiscardShuffleButton = GameObject.Find("DiscardShuffleButton").GetComponent<Button>();
         DrawValueTMP         = DrawButton.gameObject.transform.Find("InputValue").GetComponent<TMP_InputField>();
-        DiscardValueTMP      = DrawButton.gameObject.transform.Find("InputValue").GetComponent<TMP_InputField>();
+        DiscardValueTMP      = ToDiscardButton.gameObject.transform.Find("InputValue").GetComponent<TMP_InputField>();
         ViewCardStackPrefab  = Game.BoardGameObject.GetComponent<Game>().ViewCardStackPrefab;
          
     }
@@ -50,10 +52,10 @@ public class DeckClickMenuPanel : MonoBehaviour, IPointerDownHandler, IPointerUp
             HandleShuffle();
         });
         ToDiscardButton.onClick.AddListener(() => {
-            HandleDraw();
+            HandleToDiscard();
         });
         FlipTopButton.onClick.AddListener(() => {
-            HandleToDiscard();
+            HandleFlipTop();
         });
         DiscardShuffleButton.onClick.AddListener(() => {
             HandleShuffleWithDiscard();
@@ -66,10 +68,12 @@ public class DeckClickMenuPanel : MonoBehaviour, IPointerDownHandler, IPointerUp
     }
 
     public void OnPointerDown(PointerEventData eventData) {
+        // placeholder impl to enable pointerclick
         return;
     }
 
     public void OnPointerUp(PointerEventData eventData) {
+        // placeholder impl to enable pointerclick
         return;
     }
     
@@ -79,7 +83,6 @@ public class DeckClickMenuPanel : MonoBehaviour, IPointerDownHandler, IPointerUp
     }
     
     public void HandleDraw() {
-        Debug.Log(DrawValueTMP.text);
         int drawCount =  int.Parse(DrawValueTMP.text.Trim());
         HandleDrawEventData eventData = new(null)
         {
@@ -95,28 +98,50 @@ public class DeckClickMenuPanel : MonoBehaviour, IPointerDownHandler, IPointerUp
     }
     
     public void HandleViewContents() {
-        GameObject viewStackObject = Instantiate(ViewCardStackPrefab);
-        viewStackObject.transform.SetParent(Game.BoardGameObject.transform);
-        viewStackObject.transform.localPosition = gameObject.transform.localPosition;
-        viewStackObject.GetComponent<ViewCardStackComponent>().Cards = ParentDeck.Cards
-            .ConvertAll(Game.BoardGameObject.GetComponent<Game>().CloneCardsListFunc);
+        if (!ParentDeck.StackViewIsOpen) {
+            GameObject viewStackObject = Instantiate(ViewCardStackPrefab);
+            viewStackObject.transform.SetParent(Game.BoardGameObject.transform);
+            viewStackObject.transform.localPosition = gameObject.transform.localPosition;
+            viewStackObject.GetComponent<ViewCardStackComponent>().Cards = ParentDeck.Cards
+                .ConvertAll(Game.BoardGameObject.GetComponent<Game>().CloneCardsListFunc);
+            viewStackObject.GetComponent<ViewCardStackComponent>().PlayerName = PlayerName;
+            viewStackObject.GetComponent<ViewCardStackComponent>().StackName = "Deck";
+            viewStackObject.GetComponent<ViewCardStackComponent>().StackRef = ParentDeck;
+            ParentDeck.StackViewIsOpen = true;
+        }
         return;
     }
     
     public void HandleShuffle() {
-        
+        ParentDeck.Shuffle();
+        Debug.Log("Shuffled " + PlayerName + " Deck");
         return;
     }
     
     public void HandleToDiscard() {
+        int discardCount =  int.Parse(DiscardValueTMP.text.Trim());
+        Debug.Log(discardCount);
+        if (discardCount < 1) return;
+        Debug.Log("here");
+        List<Card> cardsToDiscard = ParentDeck.Draw(discardCount);
+        cardsToDiscard.ForEach((c) => {
+            TargetDiscard.PlaceOnTop(c);
+        });
         return;    
     }
     
     public void HandleFlipTop() {
+        ParentDeck.FlipTopCard();
         return;
     }
     
     public void HandleShuffleWithDiscard() {
+        List<Card> discardPile = TargetDiscard.Draw(TargetDiscard.Cards.Count);
+        discardPile.ForEach((c) => {
+            ParentDeck.PlaceOnTop(c);
+        });
+        ParentDeck.Shuffle();
+        Debug.Log("Shuffled " + PlayerName + " Discard Pile into Deck");
         return;
     }    
 }

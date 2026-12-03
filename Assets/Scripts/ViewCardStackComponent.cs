@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 using static CustomMessage;
 
 public class ViewCardStackComponent : MonoBehaviour, IPointerDownHandler, IMessageCardToHand {
@@ -13,6 +15,10 @@ public class ViewCardStackComponent : MonoBehaviour, IPointerDownHandler, IMessa
     public GameObject TopBarObject;
     public CardComponent CurrentHoveredCard { get; set; }
     public int HoveredCardOriginalIndex { get; set; }
+    public string PlayerName { get; set; }
+    public string StackName { get; set; }
+    public CardStackComponent StackRef { get; set; }
+    public bool IsHand { get; set; } = false;
     
     public void Awake() {
         CardPrefab = Resources.Load<GameObject>(CardPrefabPath);   
@@ -31,6 +37,16 @@ public class ViewCardStackComponent : MonoBehaviour, IPointerDownHandler, IMessa
  
     public void Start() {
         gameObject.transform.localScale = Vector3.one * CardComponent.DefaultCardScale;
+        TopBarObject.transform.Find("PlayerLabel").GetComponent<TextMeshProUGUI>().text = PlayerName;
+        TopBarObject.transform.Find("StackNameLabel").GetComponent<TextMeshProUGUI>().text = StackName;
+        if (IsHand) {
+            Destroy(TopBarObject.transform.Find("CloseButton").gameObject);
+        } else {
+            TopBarObject.transform.Find("CloseButton").GetComponent<Button>().onClick.AddListener(() => {
+                StackRef.StackViewIsOpen = false;    
+                Destroy(gameObject);
+            });
+        }
         UpdateHandUI();
         return;
     }

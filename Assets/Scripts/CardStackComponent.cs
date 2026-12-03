@@ -11,6 +11,7 @@ public class CardStackComponent : MonoBehaviour, IPointerClickHandler {
     private static readonly string CardPrefabPath = "Prefabs/CardPanel";
     public GameObject CardPrefab;
     public Vector3 CardLocalLocation;
+    public bool StackViewIsOpen { get; set; } = false;
     
     //index is # from top if ordered
     public List<Card> Cards { get; private set; }
@@ -27,6 +28,12 @@ public class CardStackComponent : MonoBehaviour, IPointerClickHandler {
     public bool IsTopCardFaceDown { get; private set; } = false;
     public void InitTopCardFaceDown(bool toSet) {
         IsTopCardFaceDown = toSet;
+        return;
+    }
+    
+    public void FlipTopCard() {
+        TopCard.SetIsFaceDown(!IsTopCardFaceDown);
+        IsTopCardFaceDown = !IsTopCardFaceDown;
         return;
     }
     
