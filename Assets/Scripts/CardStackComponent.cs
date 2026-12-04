@@ -6,6 +6,7 @@ using UnityEngine.EventSystems;
 using static CustomMessage;
 
 public class CardStackComponent : MonoBehaviour, IPointerClickHandler { 
+    public CardComponent TopCard { get; set; }
     public GameObject CountPanel;
     public GameObject CountTMPObject;
     private static readonly string CardPrefabPath = "Prefabs/CardPanel";
@@ -26,6 +27,8 @@ public class CardStackComponent : MonoBehaviour, IPointerClickHandler {
     }
     
     public bool IsTopCardFaceDown { get; private set; } = false;
+    public Game.Player BoardGameObject { get; private set; }
+
     public void InitTopCardFaceDown(bool toSet) {
         IsTopCardFaceDown = toSet;
         return;
@@ -35,9 +38,7 @@ public class CardStackComponent : MonoBehaviour, IPointerClickHandler {
         TopCard.SetIsFaceDown(!IsTopCardFaceDown);
         IsTopCardFaceDown = !IsTopCardFaceDown;
         return;
-    }
-    
-    public CardComponent TopCard { get; set; }
+    } 
     
     public void Awake() {
         CardPrefab = Resources.Load<GameObject>(CardPrefabPath);
@@ -132,6 +133,7 @@ public class CardStackComponent : MonoBehaviour, IPointerClickHandler {
         newCardObject.transform.localPosition = CardLocalLocation;
         TopCard = newCardObject.GetComponent<CardComponent>();
         TopCard.SetIsFaceDown(IsTopCardFaceDown);
+        TopCard.CurrentOwner = Game.BoardGameObject.GetComponent<Game>().FindPlayerFromStack(this);
         if (Cards.Count > 0) {
             TopCard.gameObject.SetActive(true);
             TopCard.CardData = Cards[0];

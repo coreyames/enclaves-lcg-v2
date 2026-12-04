@@ -1550,7 +1550,7 @@ GameObject:
   - component: {fileID: 7435333761771117605}
   - component: {fileID: 673535521237166176}
   m_Layer: 5
-  m_Name: HandButton
+  m_Name: ToHandButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

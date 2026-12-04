@@ -15,7 +15,7 @@ public class ViewCardStackComponent : MonoBehaviour, IPointerDownHandler, IMessa
     public GameObject TopBarObject;
     public CardComponent CurrentHoveredCard { get; set; }
     public int HoveredCardOriginalIndex { get; set; }
-    public string PlayerName { get; set; }
+    public Game.Player Player { get; set; }
     public string StackName { get; set; }
     public CardStackComponent StackRef { get; set; }
     public bool IsHand { get; set; } = false;
@@ -37,7 +37,7 @@ public class ViewCardStackComponent : MonoBehaviour, IPointerDownHandler, IMessa
  
     public void Start() {
         gameObject.transform.localScale = Vector3.one * CardComponent.DefaultCardScale;
-        TopBarObject.transform.Find("PlayerLabel").GetComponent<TextMeshProUGUI>().text = PlayerName;
+        TopBarObject.transform.Find("PlayerLabel").GetComponent<TextMeshProUGUI>().text = Player.Name;
         TopBarObject.transform.Find("StackNameLabel").GetComponent<TextMeshProUGUI>().text = StackName;
         if (IsHand) {
             Destroy(TopBarObject.transform.Find("CloseButton").gameObject);
@@ -116,6 +116,7 @@ public class ViewCardStackComponent : MonoBehaviour, IPointerDownHandler, IMessa
             cardComponent.gameObject.transform.Find("CardBack").gameObject.SetActive(false);
             cardComponent.CardData = Cards[i];   
             cardComponent.IsInHand = true;
+            cardComponent.CurrentOwner = Player;
         }
         ResizeHandPanel();
         return;

@@ -4,20 +4,20 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class DeckClickMenuPanel : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerClickHandler {
-    public Button DrawButton { get; set; }
-    public TMP_InputField DrawValueTMP { get; set; }
-    public Button ViewContentsButton { get; set; }
-    public Button ShuffleButton { get; set; }
-    public Button ToDiscardButton { get; set; }
-    public TMP_InputField DiscardValueTMP { get; set; }
-    public Button FlipTopButton { get; set; }
-    public Button DiscardShuffleButton { get; set; }
-    public CardStackComponent TargetDiscard { get; set; }
+public class DeckClickMenuPanel : MonoBehaviour, IPointerDownHandler, IPointerUpHandler {
+    public Button DrawButton                 { get; set; }
+    public TMP_InputField DrawValueTMP       { get; set; }
+    public Button ViewContentsButton         { get; set; }
+    public Button ShuffleButton              { get; set; }
+    public Button ToDiscardButton            { get; set; }
+    public TMP_InputField DiscardValueTMP    { get; set; }
+    public Button FlipTopButton              { get; set; }
+    public Button DiscardShuffleButton       { get; set; }
+    public CardStackComponent TargetDiscard  { get; set; }
     public ViewCardStackComponent TargetHand { get; set; }
-    public CardStackComponent ParentDeck { get; set; }
-    public string PlayerName { get; set; }
-    private GameObject ViewCardStackPrefab { get; set; }
+    public CardStackComponent ParentDeck     { get; set; }
+    public Game.Player Player                { get; set; }
+    private GameObject ViewCardStackPrefab   { get; set; }
     
     public void Awake() {
         DrawButton           = GameObject.Find("DrawButton").GetComponent<Button>();
@@ -29,44 +29,46 @@ public class DeckClickMenuPanel : MonoBehaviour, IPointerDownHandler, IPointerUp
         DrawValueTMP         = DrawButton.gameObject.transform.Find("InputValue").GetComponent<TMP_InputField>();
         DiscardValueTMP      = ToDiscardButton.gameObject.transform.Find("InputValue").GetComponent<TMP_InputField>();
         ViewCardStackPrefab  = Game.BoardGameObject.GetComponent<Game>().ViewCardStackPrefab;
-         
     }
     
     public void Start() {
         if (TargetDiscard == null ) {
             Debug.Log("discard target missing");   
-        }
-        else if (TargetHand == null) {
+        } else if (TargetHand == null) {
             Debug.Log("hand target missing");
         } else if (ParentDeck == null) {
             Debug.Log("parent deck reference missing");
         }
         
+        Player = Game.BoardGameObject.GetComponent<Game>().FindPlayerFromStack(ParentDeck);
+        
         DrawButton.onClick.AddListener(() => {
             HandleDraw();
+            Destroy(gameObject);
         });
         ViewContentsButton.onClick.AddListener(() => {
             HandleViewContents();
+            Destroy(gameObject);
         });
         ShuffleButton.onClick.AddListener(() => {
             HandleShuffle();
+            Destroy(gameObject);
         });
         ToDiscardButton.onClick.AddListener(() => {
             HandleToDiscard();
+            Destroy(gameObject);
         });
         FlipTopButton.onClick.AddListener(() => {
             HandleFlipTop();
+            Destroy(gameObject);
         });
         DiscardShuffleButton.onClick.AddListener(() => {
             HandleShuffleWithDiscard();
+            Destroy(gameObject);
         });
         return;
     }
     
-    public void OnPointerClick(PointerEventData eventData) {
-        Debug.Log("hello");
-    }
-
     public void OnPointerDown(PointerEventData eventData) {
         // placeholder impl to enable pointerclick
         return;
@@ -104,7 +106,7 @@ public class DeckClickMenuPanel : MonoBehaviour, IPointerDownHandler, IPointerUp
             viewStackObject.transform.localPosition = gameObject.transform.localPosition;
             viewStackObject.GetComponent<ViewCardStackComponent>().Cards = ParentDeck.Cards
                 .ConvertAll(Game.BoardGameObject.GetComponent<Game>().CloneCardsListFunc);
-            viewStackObject.GetComponent<ViewCardStackComponent>().PlayerName = PlayerName;
+            viewStackObject.GetComponent<ViewCardStackComponent>().Player = Player;
             viewStackObject.GetComponent<ViewCardStackComponent>().StackName = "Deck";
             viewStackObject.GetComponent<ViewCardStackComponent>().StackRef = ParentDeck;
             ParentDeck.StackViewIsOpen = true;
@@ -114,7 +116,7 @@ public class DeckClickMenuPanel : MonoBehaviour, IPointerDownHandler, IPointerUp
     
     public void HandleShuffle() {
         ParentDeck.Shuffle();
-        Debug.Log("Shuffled " + PlayerName + " Deck");
+        Debug.Log("Shuffled " + Player.Name + " Deck");
         return;
     }
     
@@ -141,7 +143,7 @@ public class DeckClickMenuPanel : MonoBehaviour, IPointerDownHandler, IPointerUp
             ParentDeck.PlaceOnTop(c);
         });
         ParentDeck.Shuffle();
-        Debug.Log("Shuffled " + PlayerName + " Discard Pile into Deck");
+        Debug.Log("Shuffled " + Player.Name + " Discard Pile into Deck");
         return;
     }    
 }

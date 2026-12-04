@@ -104,21 +104,18 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
         p1handObject.transform.SetParent(BoardGameObject.transform);
         p1handObject.transform.localPosition = p1panel.transform.localPosition + handStartOffset;
         p1handObject.GetComponent<ViewCardStackComponent>().IsHand = true;
-        p1handObject.GetComponent<ViewCardStackComponent>().PlayerName = "Player1";
         p1handObject.GetComponent<ViewCardStackComponent>().StackName = "Hand";
         
         GameObject p2handObject = Instantiate(ViewCardStackPrefab);
         p2handObject.transform.SetParent(BoardGameObject.transform);
         p2handObject.transform.localPosition = p2panel.transform.localPosition + handStartOffset;
         p2handObject.GetComponent<ViewCardStackComponent>().IsHand = true;
-        p2handObject.GetComponent<ViewCardStackComponent>().PlayerName = "Player2";
         p2handObject.GetComponent<ViewCardStackComponent>().StackName = "Hand";
         
         GameObject p3handObject = Instantiate(ViewCardStackPrefab);
         p3handObject.transform.SetParent(BoardGameObject.transform);
         p3handObject.transform.localPosition = p3panel.transform.localPosition + handStartOffset;
         p3handObject.GetComponent<ViewCardStackComponent>().IsHand = true;
-        p3handObject.GetComponent<ViewCardStackComponent>().PlayerName = "Player3";
         p3handObject.GetComponent<ViewCardStackComponent>().StackName = "Hand";
         
         Player1 = new Player {
@@ -148,10 +145,17 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
             CountsComponent  = p3panel.GetComponentInChildren<ResourceCountsComponent>(),
             HandComponent    = p3handObject.GetComponent<ViewCardStackComponent>()
         };
+        
+        p1handObject.GetComponent<ViewCardStackComponent>().Player = Player1;
+        p2handObject.GetComponent<ViewCardStackComponent>().Player = Player2;
+        p3handObject.GetComponent<ViewCardStackComponent>().Player = Player3;
+        
         Player1.DeckComponent.InitTopCardFaceDown(true);
         Player2.DeckComponent.InitTopCardFaceDown(true);
         Player3.DeckComponent.InitTopCardFaceDown(true);
+        
         Debug.Log("Players: " + Player1.Name + ", " + Player2.Name + ", " + Player3.Name);
+        
         // Load card and event sets
         string path = Path.Combine(Application.dataPath, DataPath);
         if (!File.Exists(path)) {
@@ -257,8 +261,10 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
         } else {
             DeckClickMenuPanel deckMenu = gameObject.GetComponentInChildren<DeckClickMenuPanel>();
             DiscardClickMenuPanel discardMenu = gameObject.GetComponentInChildren<DiscardClickMenuPanel>();
+            CardClickMenuPanel cardMenu = gameObject.GetComponentInChildren<CardClickMenuPanel>();
             bool closeDeckMenu = deckMenu != null; 
-            bool closeDiscardMenu = discardMenu != null; 
+            bool closeDiscardMenu = discardMenu != null;
+            bool closeCardMenu = cardMenu != null; 
             for (int i = 0; i < results.Count; i++) {
                 if (results[i].gameObject.name.Contains("DeckMenu")) {
                     closeDeckMenu = false;
@@ -266,12 +272,18 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
                 if (results[i].gameObject.name.Contains("DiscardMenu")) {
                     closeDeckMenu = false;
                 }
+                if (results[i].gameObject.name.Contains("CardMenu")) {
+                    closeCardMenu = false;
+                }
             }
             if (closeDeckMenu) {
                 Destroy(deckMenu.gameObject);
             }
             if (closeDiscardMenu) {
                 Destroy(discardMenu.gameObject);
+            }
+            if (closeCardMenu) {
+                Destroy(cardMenu.gameObject);
             }
         }
         
@@ -317,7 +329,7 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
         Player player = FindPlayerFromStack(deck);
         GameObject menuObject = Instantiate(DeckClickMenuPrefab);
         DeckClickMenuPanel menu = menuObject.GetComponent<DeckClickMenuPanel>();
-        menu.PlayerName = player.Name;
+        menu.Player = player;
         menu.ParentDeck = deck; 
         menu.TargetDiscard = player.DiscardComponent;
         menu.TargetHand = player.HandComponent;
@@ -336,19 +348,31 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
         Player player = FindPlayerFromStack(discard);
         GameObject menuObject = Instantiate(DiscardClickMenuPrefab);
         DiscardClickMenuPanel menu = menuObject.GetComponent<DiscardClickMenuPanel>();
-        menu.TargetDeck= player.DeckComponent;
+        menu.Player = player;
+        menu.ParentDiscard = discard; 
+        menu.TargetDeck = player.DeckComponent;
         menuObject.transform.SetParent(discard.transform);
-        menuObject.transform.localPosition = new(0f, -820f);
+        menuObject.transform.localPosition = new(0f, -220f);
         Vector2 pos = menuObject.transform.localPosition;
         if (player == Player1) {
             menuObject.transform.localPosition = new(pos.x, 1450f);
         }
+        menuObject.transform.SetParent(BoardGameObject.transform);
         return;
     }
    
-    // for testing, right clicking a card will use player1 stacks and hand for targets
-    // probably need a simliar ownership reference for when cards on board 
     public void RightClickCard(CustomData<CustomCardData> eventData) {
+        CardComponent cardComponent = eventData.CustomDataValue.cardComponent;
+        Player player = cardComponent.CurrentOwner;
+        GameObject menuObject = Instantiate(CardClickMenuPrefab);
+        CardClickMenuPanel menu = menuObject.GetComponent<CardClickMenuPanel>();
+        menu.ParentCard = cardComponent;
+        menu.CardOwner = player;
+        menu.TargetDeck = player.DeckComponent;
+        menu.TargetDiscard = player.DiscardComponent;
+        menu.TargetHand = player.HandComponent;
+        menuObject.transform.SetParent(cardComponent.transform.parent.transform);
+        menuObject.transform.localPosition = eventData.CustomDataValue.position; //cardComponent.transform.localPosition;
         return;
     }
     
