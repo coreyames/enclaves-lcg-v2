@@ -27,7 +27,7 @@ public class CardStackComponent : MonoBehaviour, IPointerClickHandler {
     }
     
     public bool IsTopCardFaceDown { get; private set; } = false;
-    public Game.Player BoardGameObject { get; private set; }
+    public Game.Player Player { get; private set; }
 
     public void InitTopCardFaceDown(bool toSet) {
         IsTopCardFaceDown = toSet;
@@ -47,6 +47,7 @@ public class CardStackComponent : MonoBehaviour, IPointerClickHandler {
     }
     
     public void Start() {
+        Player = Game.BoardGameObject.GetComponent<Game>().FindPlayerFromStack(this);
         CountPanel = gameObject.transform.Find("CountPanel").gameObject;
         CountTMPObject = CountPanel.transform.Find("CountTMP").gameObject;
         CardLocalLocation = TopCard.gameObject.transform.localPosition;
@@ -133,7 +134,7 @@ public class CardStackComponent : MonoBehaviour, IPointerClickHandler {
         newCardObject.transform.localPosition = CardLocalLocation;
         TopCard = newCardObject.GetComponent<CardComponent>();
         TopCard.SetIsFaceDown(IsTopCardFaceDown);
-        TopCard.CurrentOwner = Game.BoardGameObject.GetComponent<Game>().FindPlayerFromStack(this);
+        TopCard.CurrentOwner = Player;
         if (Cards.Count > 0) {
             TopCard.gameObject.SetActive(true);
             TopCard.CardData = Cards[0];

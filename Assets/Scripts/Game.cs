@@ -90,11 +90,11 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
         CardClickMenuPrefab    = Resources.Load<GameObject>(CardClickMenuPrefabPath);
         DeckClickMenuPrefab    = Resources.Load<GameObject>(DeckClickMenuPrefabPath);
         DiscardClickMenuPrefab = Resources.Load<GameObject>(DiscardClickMenuPrefabPath);
+        BoardGameObject = GameObject.Find("Board");
         return;
     }
 
     public void Start() {
-        BoardGameObject = GameObject.Find("Board");
         Vector3 handStartOffset = new(200, -200);
         GameObject p1panel = GameObject.Find("BotLeftPanel");
         GameObject p2panel = GameObject.Find("TopLeftPanel");
