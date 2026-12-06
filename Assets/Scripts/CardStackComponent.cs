@@ -3,6 +3,8 @@ using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using HandleDrawEventData = DeckClickMenuPanel.HandleDrawEventData; 
+
 using static CustomMessage;
 
 public class CardStackComponent : MonoBehaviour, IPointerClickHandler { 
@@ -152,8 +154,10 @@ public class CardStackComponent : MonoBehaviour, IPointerClickHandler {
         CustomStackData value = new() {
             stackComponent = this,
             position = eventData.position,
-            drawCount = eventData.displayIndex
         };
+        if (eventData is HandleDrawEventData data) {
+            value.drawCount = data.DrawCount;
+        }
         customData.CustomDataValue = value;
         return customData;
     } 
@@ -162,8 +166,8 @@ public class CardStackComponent : MonoBehaviour, IPointerClickHandler {
     // or when a draw action is sent back from a menu
     public void OnPointerClick(PointerEventData eventData) {
         if (eventData.button == PointerEventData.InputButton.Left && eventData.clickCount == 2 && !gameObject.name.Contains("Discard")) {
-            if ( eventData is DeckClickMenuPanel.HandleDrawEventData data && data.DrawCount > Cards.Count) {
-                ExecuteEvents.Execute<IMessageCardToGame>(Game.BoardGameObject, eventData, (x,y)=>x.CardDrawn(MessageData(eventData)));
+            if ( eventData is HandleDrawEventData data && data.DrawCount <= Cards.Count) {
+                ExecuteEvents.Execute<IMessageCardToGame>(Game.BoardGameObject, data, (x,y)=>x.CardDrawn(MessageData(data)));
             }
         } else if (eventData.button == PointerEventData.InputButton.Right && gameObject.name.Contains("Deck")) {
             ExecuteEvents.Execute<IMessageCardToGame>(Game.BoardGameObject, eventData, (x,y)=>x.RightClickDeck(MessageData(eventData))); 

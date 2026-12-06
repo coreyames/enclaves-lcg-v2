@@ -1,11 +1,12 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using HandleDrawEventData = DeckClickMenuPanel.HandleDrawEventData; 
 using static CustomMessage;
+using UnityEngine.UI;
 
 public class CardComponent : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler {
     public static readonly float DefaultCardScale  = 0.2f;
-    private readonly float RotateDegreesToSideways = 90f;
     public Card CardData            { get; set; }
     public TextMeshProUGUI TitleTMP { get; set; }
     public TextMeshProUGUI TextTMP  { get; set; }
@@ -29,7 +30,7 @@ public class CardComponent : MonoBehaviour, IPointerDownHandler, IPointerEnterHa
             
         TitleTMP.SetText(title);
         TextTMP.SetText(text);
-        CardBack.SetActive(IsFaceDown);
+        CardBack.SetActive(IsFaceDown); 
         return;
     }
 
@@ -44,9 +45,9 @@ public class CardComponent : MonoBehaviour, IPointerDownHandler, IPointerEnterHa
     }
 
     public void OnPointerDown(PointerEventData eventData) {
-        if (gameObject.transform.parent.GetComponent<CardStackComponent>() != null) {
-            return;
-        }
+        // diasabling possible drag off of stack behavior for now 
+        if (gameObject.transform.parent.GetComponent<CardStackComponent>() != null) return;
+
         GameObject pressRaycastObject = eventData.pointerPressRaycast.gameObject; 
         if (gameObject == pressRaycastObject
             || gameObject == pressRaycastObject.transform.parent.gameObject 
@@ -67,14 +68,15 @@ public class CardComponent : MonoBehaviour, IPointerDownHandler, IPointerEnterHa
     }
     
     public void SetIsSideways(bool sideways) {
-        IsSideways = sideways;
-        Quaternion newRotation = new();
-        if (sideways) {
-            newRotation.x = RotateDegreesToSideways;
-        } else {
-            newRotation.x = 0f;
+        gameObject.GetComponent<RectTransform>().SetPivotWithCounterAdjust(new(0.5f, 0.5f));
+        LayoutRebuilder.ForceRebuildLayoutImmediate(gameObject.GetComponent<RectTransform>());
+        if (IsSideways && !sideways) {
+            gameObject.transform.Rotate(gameObject.transform.eulerAngles + new Vector3(0,0,1), 90);
+            IsSideways = false;
+        } else if (!IsSideways && sideways) {
+            gameObject.transform.Rotate(gameObject.transform.localEulerAngles + new Vector3(0,0,1), -90);
+            IsSideways = true;
         }
-        gameObject.transform.rotation = newRotation;
     }
 
     public void OnPointerEnter(PointerEventData eventData) {
@@ -103,8 +105,13 @@ public class CardComponent : MonoBehaviour, IPointerDownHandler, IPointerEnterHa
             }
         } else if (eventData.button == PointerEventData.InputButton.Left && eventData.clickCount == 2) {
             if (possibleStack != null) {
-                eventData.displayIndex = 1; // this is the draw count, again, because i am awful. see deckclickmenu
-                possibleStack.OnPointerClick(eventData);
+                HandleDrawEventData drawEventData = new(null)
+                {
+                    button = PointerEventData.InputButton.Left,
+                    clickCount = 2,
+                    DrawCount = 1,
+                };
+                possibleStack.OnPointerClick(drawEventData);
             }
         }
     }

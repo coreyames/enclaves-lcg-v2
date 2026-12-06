@@ -11,7 +11,7 @@ public class DiscardClickMenuPanel : MonoBehaviour {
     private GameObject ViewCardStackPrefab  { get; set; }
     public void Awake() {
         ViewContentsButton    = GameObject.Find("ViewContentsButton").GetComponent<Button>();
-        ShuffleIntoDeckButton = GameObject.Find("ViewContentsButton").GetComponent<Button>();
+        ShuffleIntoDeckButton = GameObject.Find("ShuffleIntoDeckButton").GetComponent<Button>();
         ViewCardStackPrefab   = Game.BoardGameObject.GetComponent<Game>().ViewCardStackPrefab;
         return;
     }   

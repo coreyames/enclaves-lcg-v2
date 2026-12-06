@@ -9,35 +9,36 @@ using UnityEngine.EventSystems;
 
 public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDragHandler, 
     IPointerDownHandler, IPointerUpHandler, IBeginDragHandler, IEndDragHandler {
-    private readonly string DataPath = "data.json";
-    private readonly string CardPrefabPath = "Prefabs/CardPanel";
-    private readonly string ViewCardStackPrefabPath = "Prefabs/ViewCardStackPanel";
-    private readonly string CardClickMenuPrefabPath = "Prefabs/CardMenuPanel";
-    private readonly string DeckClickMenuPrefabPath = "Prefabs/DeckMenuPanel";
+    private readonly string DataPath                   = "data.json";
+    private readonly string CardPrefabPath             = "Prefabs/CardPanel";
+    private readonly string ViewCardStackPrefabPath    = "Prefabs/ViewCardStackPanel";
+    private readonly string CardClickMenuPrefabPath    = "Prefabs/CardMenuPanel";
+    private readonly string DeckClickMenuPrefabPath    = "Prefabs/DeckMenuPanel";
     private readonly string DiscardClickMenuPrefabPath = "Prefabs/DiscardMenuPanel";
-    public List<Event> Events { get; set; } 
-    public List<Card> Cards { get; set; }
     public static GameObject BoardGameObject;
-    public GameObject CardPrefab { get; set; }
-    public GameObject ViewCardStackPrefab { get; set; }
-    public GameObject CardClickMenuPrefab { get; set; }
-    public GameObject DeckClickMenuPrefab { get; set; }
-    public GameObject DiscardClickMenuPrefab { get; set; }
-    public CardComponent CurrentSelectedCard;
-    public CardComponent CurrentHeldCard; 
-    public ViewCardStackComponent HeldCardParentHand;
-    public ViewCardStackComponent CurrentHeldHandComponent;
+    public List<Event> Events                              { get; set; } 
+    public List<Card> Cards                                { get; set; }
+    public GameObject CardPrefab                           { get; set; }
+    public GameObject ViewCardStackPrefab                  { get; set; }
+    public GameObject CardClickMenuPrefab                  { get; set; }
+    public GameObject DeckClickMenuPrefab                  { get; set; }
+    public GameObject DiscardClickMenuPrefab               { get; set; }
+    public CardComponent CurrentSelectedCard               { get; set; }
+    public CardComponent CurrentHeldCard                   { get; set; } 
+    public ViewCardStackComponent HeldCardParentHand       { get; set; }
+    // public CardStackComponent HeldCardParentStack          { get; set; }
+    public ViewCardStackComponent CurrentHeldHandComponent { get; set; }
      
     [Serializable]
     public class Player  {
-        public string Name { get; set; }
-        public int ID { get; set; }
-        public Card[] Decklist { get; set; }
-        public GameObject PanelObject;
-        public CardStackComponent DeckComponent; 
-        public CardStackComponent DiscardComponent; 
-        public ResourceCountsComponent CountsComponent;
-        public ViewCardStackComponent HandComponent;
+        public string Name                             { get; set; }
+        public int ID                                  { get; set; }
+        public Card[] Decklist                         { get; set; }
+        public GameObject PanelObject                  { get; set; }
+        public CardStackComponent DeckComponent        { get; set; }
+        public CardStackComponent DiscardComponent     { get; set; }
+        public ResourceCountsComponent CountsComponent { get; set; }
+        public ViewCardStackComponent HandComponent    { get; set; }
     
         public int GetCount(string resourceName) {
             return resourceName switch {
@@ -199,10 +200,21 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
     public void SelectedCard(CustomData<CustomCardData> data) { 
         CurrentSelectedCard = data.CustomDataValue.cardComponent;
         CurrentHeldCard = CurrentSelectedCard;
+        //CardStackComponent possibleStack = CurrentHeldCard.transform.parent.gameObject.GetComponent<CardStackComponent>();
         if (CurrentHeldCard.IsInHand) {
             HeldCardParentHand = CurrentHeldCard.gameObject.transform.parent.gameObject.GetComponent<ViewCardStackComponent>();
             CurrentHeldCard.gameObject.transform.SetParent(BoardGameObject.transform);    
+        } 
+        /* 
+        if (possibleStack != null) {
+            HeldCardParentStack = possibleStack;
+            Card card = HeldCardParentStack.RemoveCard(0);
+            GameObject copy = Instantiate(CardPrefab);
+            copy.GetComponent<CardComponent>().CardData = card;
+            copy.transform.SetParent(BoardGameObject.transform);
+            CurrentHeldCard = copy.GetComponent<CardComponent>();
         }
+        */
         return;
     }
  
@@ -287,8 +299,9 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
             }
         }
         
-        CurrentHeldCard = null;
-        HeldCardParentHand = null;
+        CurrentHeldCard     = null;
+        HeldCardParentHand  = null;
+        // HeldCardParentStack = null;
         return; 
     }
      
@@ -372,7 +385,7 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
         menu.TargetDiscard = player.DiscardComponent;
         menu.TargetHand = player.HandComponent;
         menuObject.transform.SetParent(cardComponent.transform.parent.transform);
-        menuObject.transform.localPosition = eventData.CustomDataValue.position; //cardComponent.transform.localPosition;
+        menuObject.transform.localPosition = cardComponent.transform.localPosition;
         return;
     }
     
