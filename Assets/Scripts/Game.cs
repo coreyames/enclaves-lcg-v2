@@ -26,7 +26,6 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
     public CardComponent CurrentSelectedCard               { get; set; }
     public CardComponent CurrentHeldCard                   { get; set; } 
     public ViewCardStackComponent HeldCardParentHand       { get; set; }
-    // public CardStackComponent HeldCardParentStack          { get; set; }
     public ViewCardStackComponent CurrentHeldHandComponent { get; set; }
      
     [Serializable]

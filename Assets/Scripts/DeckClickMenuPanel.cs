@@ -13,6 +13,7 @@ public class DeckClickMenuPanel : MonoBehaviour, IPointerDownHandler, IPointerUp
     public TMP_InputField DiscardValueTMP    { get; set; }
     public Button FlipTopButton              { get; set; }
     public Button DiscardShuffleButton       { get; set; }
+    public Button TopToBoardButton           { get; set; }
     public CardStackComponent TargetDiscard  { get; set; }
     public ViewCardStackComponent TargetHand { get; set; }
     public CardStackComponent ParentDeck     { get; set; }
@@ -26,6 +27,7 @@ public class DeckClickMenuPanel : MonoBehaviour, IPointerDownHandler, IPointerUp
         ToDiscardButton      = GameObject.Find("ToDiscardButton").GetComponent<Button>();
         FlipTopButton        = GameObject.Find("FlipTopButton").GetComponent<Button>();
         DiscardShuffleButton = GameObject.Find("DiscardShuffleButton").GetComponent<Button>();
+        TopToBoardButton     = GameObject.Find("TopToBoardButton").GetComponent<Button>();
         DrawValueTMP         = DrawButton.gameObject.transform.Find("InputValue").GetComponent<TMP_InputField>();
         DiscardValueTMP      = ToDiscardButton.gameObject.transform.Find("InputValue").GetComponent<TMP_InputField>();
         ViewCardStackPrefab  = Game.BoardGameObject.GetComponent<Game>().ViewCardStackPrefab;
@@ -64,6 +66,10 @@ public class DeckClickMenuPanel : MonoBehaviour, IPointerDownHandler, IPointerUp
         });
         DiscardShuffleButton.onClick.AddListener(() => {
             HandleShuffleWithDiscard();
+            Destroy(gameObject);
+        });
+        TopToBoardButton.onClick.AddListener(() => {
+            HandleTopCardToBoard();
             Destroy(gameObject);
         });
         return;
@@ -145,5 +151,23 @@ public class DeckClickMenuPanel : MonoBehaviour, IPointerDownHandler, IPointerUp
         ParentDeck.Shuffle();
         Debug.Log("Shuffled " + Player.Name + " Discard Pile into Deck");
         return;
-    }    
+    }
+    public void HandleTopCardToBoard() {
+        if (ParentDeck.Cards.Count < 1) return;
+        
+        Toggle toggle = TopToBoardButton.gameObject.GetComponentInChildren<Toggle>();
+        GameObject newCardObject = Instantiate(Game.BoardGameObject.GetComponent<Game>().CardPrefab);
+        CardComponent newCardComponent = newCardObject.GetComponent<CardComponent>();     
+        newCardComponent.CardData = ParentDeck.TopCard.CardData;
+        float offset = -200f;
+        if (Player.Name == "Player1-BottomLeft") {
+            offset = 100f;
+        }
+        newCardObject.transform.SetParent(Game.BoardGameObject.transform);
+        newCardObject.transform.localPosition = new (gameObject.transform.localPosition.x, gameObject.transform.localPosition.y + offset);
+        newCardObject.transform.localScale *= CardComponent.DefaultCardScale;
+        newCardComponent.SetIsFaceDown(toggle.isOn);
+        ParentDeck.TakeTopCard();
+        return;
+    }
 }

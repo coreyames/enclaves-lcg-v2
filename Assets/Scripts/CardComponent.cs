@@ -114,5 +114,6 @@ public class CardComponent : MonoBehaviour, IPointerDownHandler, IPointerEnterHa
                 possibleStack.OnPointerClick(drawEventData);
             }
         }
+        return;
     }
 }
