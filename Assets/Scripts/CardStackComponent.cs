@@ -8,13 +8,12 @@ using HandleDrawEventData = DeckClickMenuPanel.HandleDrawEventData;
 using static CustomMessage;
 
 public class CardStackComponent : MonoBehaviour, IPointerClickHandler { 
-    public CardComponent TopCard { get; set; }
-    public GameObject CountPanel;
-    public GameObject CountTMPObject;
-    private static readonly string CardPrefabPath = "Prefabs/CardPanel";
-    public GameObject CardPrefab;
-    public Vector3 CardLocalLocation;
-    public bool StackViewIsOpen { get; set; } = false;
+    public CardComponent TopCard     { get; set; }
+    public GameObject CountPanel     { get; set; }
+    public GameObject CountTMPObject { get; set; }
+    public GameObject CardPrefab     { get; set; }
+    public Vector3 CardLocalLocation { get; set; }
+    public bool StackViewIsOpen      { get; set; } = false;
     
     //index is # from top if ordered
     public List<Card> Cards { get; private set; }
@@ -43,12 +42,12 @@ public class CardStackComponent : MonoBehaviour, IPointerClickHandler {
     } 
     
     public void Awake() {
-        CardPrefab = Resources.Load<GameObject>(CardPrefabPath);
         TopCard = gameObject.GetComponentInChildren<CardComponent>();
         return;
     }
     
     public void Start() {
+        CardPrefab = Game.BoardGameObject.GetComponent<Game>().CardPrefab;
         Player = Game.BoardGameObject.GetComponent<Game>().FindPlayerFromStack(this);
         CountPanel = gameObject.transform.Find("CountPanel").gameObject;
         CountTMPObject = CountPanel.transform.Find("CountTMP").gameObject;

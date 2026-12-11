@@ -6,19 +6,19 @@ using UnityEngine.UI;
 using static CustomMessage;
 
 public class ViewCardStackComponent : MonoBehaviour, IPointerDownHandler, IMessageCardToHand {
-    private static readonly string CardPrefabPath = "Prefabs/CardPanel";
-    private static readonly float CardOverlapAmount = 0.5f;
-    private static readonly int PanelMargin = 50;
-    private static readonly int Spacing = (int)(500.0f * CardOverlapAmount);
-    public GameObject CardPrefab;
-    public List<Card> Cards { get; set; } 
-    public GameObject TopBarObject;
+    private static readonly string CardPrefabPath   = "Prefabs/CardPanel";
+    private static readonly float CardOverlapAmount = 0.7f;
+    private static readonly int PanelMargin         = 50;
+    private static readonly int Spacing             = (int)(500.0f * CardOverlapAmount);
+    public GameObject CardPrefab            { get; set; }
+    public List<Card> Cards                 { get; set; } 
+    public GameObject TopBarObject          { get; set; }
     public CardComponent CurrentHoveredCard { get; set; }
-    public int HoveredCardOriginalIndex { get; set; }
-    public Game.Player Player { get; set; }
-    public string StackName { get; set; }
-    public CardStackComponent StackRef { get; set; }
-    public bool IsHand { get; set; } = false;
+    public int HoveredCardOriginalIndex     { get; set; }
+    public Game.Player Player               { get; set; }
+    public string StackName                 { get; set; }
+    public CardStackComponent StackRef      { get; set; }
+    public bool IsHand                      { get; set; } = false;
     
     public void Awake() {
         CardPrefab = Resources.Load<GameObject>(CardPrefabPath);   
@@ -43,7 +43,7 @@ public class ViewCardStackComponent : MonoBehaviour, IPointerDownHandler, IMessa
             Destroy(TopBarObject.transform.Find("CloseButton").gameObject);
         } else {
             TopBarObject.transform.Find("CloseButton").GetComponent<Button>().onClick.AddListener(() => {
-                StackRef.StackViewIsOpen = false;    
+                StackRef.StackViewIsOpen = false;
                 Destroy(gameObject);
             });
         }
@@ -73,32 +73,38 @@ public class ViewCardStackComponent : MonoBehaviour, IPointerDownHandler, IMessa
     
     public int AddCard(Card card) {
         Cards.Add(card);
+        if (!IsHand) {
+            StackRef.PlaceOnTop(card);
+        }
         UpdateHandUI();
         return Cards.Count;
     }
     
     public int AddCards(List<Card> cards) {
         Cards.AddRange(cards);
+        if (!IsHand) {
+            cards.ForEach((c) => StackRef.PlaceOnTop(c));
+        }
         UpdateHandUI();
         return Cards.Count;
     }
     
     public void RemoveCard(Card card) {
         Cards.Remove(card);
+        if (!IsHand) {
+            StackRef.Cards.Remove(card);
+            StackRef.UpdateStackUI();
+        }
         UpdateHandUI();
         return;
     }
    
     public void ResizeHandPanel() {
-        if (Cards.Count > 5) {
-            var n = Cards.Count - 1.0f;
-            float width = 500.0f + (n * 250.0f) + 100.0f;
-            gameObject.GetComponent<RectTransform>().sizeDelta = new(width, 800.0f);
-            TopBarObject.GetComponent<RectTransform>().sizeDelta = new(width, 50.0f);
-        } else {
-            gameObject.GetComponent<RectTransform>().sizeDelta = new(1600.0f, 800.0f);
-            TopBarObject.GetComponent<RectTransform>().sizeDelta = new(1600.0f, 50.0f);
-        }
+        var n = Cards.Count - 1.0f;
+        if (n < 0) n = 0;
+        float width = 500.0f + (n * 350.0f) + 100.0f;
+        gameObject.GetComponent<RectTransform>().sizeDelta = new(width, 800.0f);
+        TopBarObject.GetComponent<RectTransform>().sizeDelta = new(width, 50.0f);
         return;
     }
     

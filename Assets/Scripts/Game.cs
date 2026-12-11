@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System;
 using static CustomMessage;
 using UnityEngine.EventSystems;
+using System.Linq;
 
 public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDragHandler, 
     IPointerDownHandler, IPointerUpHandler, IBeginDragHandler, IEndDragHandler {
@@ -25,7 +26,7 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
     public GameObject DiscardClickMenuPrefab               { get; set; }
     public CardComponent CurrentSelectedCard               { get; set; }
     public CardComponent CurrentHeldCard                   { get; set; } 
-    public ViewCardStackComponent HeldCardParentHand       { get; set; }
+    public ViewCardStackComponent HeldCardParentView       { get; set; }
     public ViewCardStackComponent CurrentHeldHandComponent { get; set; }
      
     [Serializable]
@@ -199,21 +200,12 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
     public void SelectedCard(CustomData<CustomCardData> data) { 
         CurrentSelectedCard = data.CustomDataValue.cardComponent;
         CurrentHeldCard = CurrentSelectedCard;
-        //CardStackComponent possibleStack = CurrentHeldCard.transform.parent.gameObject.GetComponent<CardStackComponent>();
-        if (CurrentHeldCard.IsInHand) {
-            HeldCardParentHand = CurrentHeldCard.gameObject.transform.parent.gameObject.GetComponent<ViewCardStackComponent>();
+
+        if (CurrentHeldCard.gameObject.transform.parent.gameObject.TryGetComponent<ViewCardStackComponent>(out var possibleViewStack)) {
+            HeldCardParentView = possibleViewStack;
             CurrentHeldCard.gameObject.transform.SetParent(BoardGameObject.transform);    
         } 
-        /* 
-        if (possibleStack != null) {
-            HeldCardParentStack = possibleStack;
-            Card card = HeldCardParentStack.RemoveCard(0);
-            GameObject copy = Instantiate(CardPrefab);
-            copy.GetComponent<CardComponent>().CardData = card;
-            copy.transform.SetParent(BoardGameObject.transform);
-            CurrentHeldCard = copy.GetComponent<CardComponent>();
-        }
-        */
+
         return;
     }
  
@@ -240,42 +232,52 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
             for (int i = 0; i < results.Count; i++) {
                 RaycastResult result = results[i];
                 if (result.gameObject.name.Contains("ViewCardStackPanel")) {
-                    ViewCardStackComponent handComponent = result.gameObject.GetComponent<ViewCardStackComponent>();
-                    if (!CurrentHeldCard.IsInHand) {
-                        handComponent.AddCard(CurrentHeldCard.CardData);
-                    } else {
-                        handComponent.UpdateHandUI();
+                    ViewCardStackComponent targetViewStackComponent = result.gameObject.GetComponent<ViewCardStackComponent>();
+                     
+                    bool viewStackContains = false;
+                    List<CardComponent> viewStackCardComponents = targetViewStackComponent.gameObject.GetComponentsInChildren<CardComponent>().ToList();
+                    viewStackCardComponents.ForEach((c) => {
+                        if (c == CurrentHeldCard) {
+                            viewStackContains = true;
+                        } 
+                    });
+                     
+                    if (!viewStackContains) {
+                        targetViewStackComponent.AddCard(CurrentHeldCard.CardData);
+                        if (HeldCardParentView != null) {
+                            HeldCardParentView.Cards.Remove(CurrentHeldCard.CardData);
+                            HeldCardParentView = null;   
+                        }
                     }
+                    
+                    targetViewStackComponent.UpdateHandUI();
                     Destroy(CurrentHeldCard.gameObject);
                     break;
                     
                 } else if (result.gameObject.name == "Deck" || result.gameObject.name == "Discard")  {
                     CardStackComponent cardStack = result.gameObject.GetComponent<CardStackComponent>(); 
                     cardStack.PlaceOnTop(CurrentHeldCard.CardData);
-                    if (CurrentHeldCard.IsInHand && HeldCardParentHand != null ) {
-                        HeldCardParentHand.RemoveCard(CurrentHeldCard.CardData);
+                    if (HeldCardParentView != null) {
+                        HeldCardParentView.RemoveCard(CurrentHeldCard.CardData);
                     }
                     Destroy(CurrentHeldCard.gameObject);
                     break;
                     
                 } else if (result.gameObject.name == "Board") {
-                    if (CurrentHeldCard.IsInHand && HeldCardParentHand != null) {
-                        HeldCardParentHand.RemoveCard(CurrentHeldCard.CardData);
+                    if (HeldCardParentView != null) {
+                        HeldCardParentView.RemoveCard(CurrentHeldCard.CardData);
                         CurrentHeldCard.IsInHand = false;
                     }
-                    /*
-                     
-                    */
                     break;            
                 }
             }
         } else {
-            DeckClickMenuPanel deckMenu = gameObject.GetComponentInChildren<DeckClickMenuPanel>();
-            DiscardClickMenuPanel discardMenu = gameObject.GetComponentInChildren<DiscardClickMenuPanel>();
-            CardClickMenuPanel cardMenu = gameObject.GetComponentInChildren<CardClickMenuPanel>();
-            bool closeDeckMenu = deckMenu != null; 
-            bool closeDiscardMenu = discardMenu != null;
-            bool closeCardMenu = cardMenu != null; 
+            DeckClickMenuPanel deckMenu       = gameObject.GetComponentInChildren<DeckClickMenuPanel>();
+            DiscardClickMenuPanel discMenu    = gameObject.GetComponentInChildren<DiscardClickMenuPanel>();
+            CardClickMenuPanel cardMenu       = gameObject.GetComponentInChildren<CardClickMenuPanel>();
+            bool closeDeckMenu    = deckMenu != null; 
+            bool closeDiscardMenu = discMenu != null;
+            bool closeCardMenu    = cardMenu != null; 
             for (int i = 0; i < results.Count; i++) {
                 if (results[i].gameObject.name.Contains("DeckMenu")) {
                     closeDeckMenu = false;
@@ -291,7 +293,7 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
                 Destroy(deckMenu.gameObject);
             }
             if (closeDiscardMenu) {
-                Destroy(discardMenu.gameObject);
+                Destroy(discMenu.gameObject);
             }
             if (closeCardMenu) {
                 Destroy(cardMenu.gameObject);
@@ -299,7 +301,7 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
         }
         
         CurrentHeldCard     = null;
-        HeldCardParentHand  = null;
+        HeldCardParentView  = null;
         // HeldCardParentStack = null;
         return; 
     }

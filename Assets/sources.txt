@@ -1,0 +1,6 @@
+CLOSE ICON
+<a href="https://www.flaticon.com/free-icons/close" title="close icons">Close icons created by Magnific - Flaticon</a>
+REFRESH
+<a href="https://www.flaticon.com/free-icons/refresh" title="refresh icons">Refresh icons created by kosonicon - Flaticon</a>
+
+
