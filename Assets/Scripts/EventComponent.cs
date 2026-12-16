@@ -15,33 +15,41 @@ public class EventComponent : MonoBehaviour {
     public ResourceCountsComponent ResourceCountP1 { get; set; }
     public ResourceCountsComponent ResourceCountP2 { get; set; }
     public ResourceCountsComponent ResourceCountP3 { get; set; }
-
-    public void Start() {
-        Events = Game.BoardGameObject.GetComponent<Game>().Events;
-        CardBackObject = gameObject.transform.Find("CardBack").gameObject;
-        SetIsFaceDown(!IsFaceDown);
-        TitleTMP = gameObject.transform.Find("TitleTMP").GetComponent<TextMeshProUGUI>();
-        TextTMP  = gameObject.transform.Find("TextTMP").GetComponent<TextMeshProUGUI>();
-        NewEventButton = gameObject.transform.Find("NewEvenButton").GetComponent<Button>();
-        NewEventButton.onClick.AddListener(HandleRefresh); 
-        EndEventButton = gameObject.transform.Find("EndEvenButton").GetComponent<Button>(); 
-        EndEventButton.onClick.AddListener(HandleClose); 
+    
+    public void Awake() {
         ResourceCountP1 = gameObject.transform.Find("ResourceCountP1").GetComponent<ResourceCountsComponent>();
         ResourceCountP2 = gameObject.transform.Find("ResourceCountP2").GetComponent<ResourceCountsComponent>();
         ResourceCountP3 = gameObject.transform.Find("ResourceCountP3").GetComponent<ResourceCountsComponent>();
         ResourceCountP1.PrefabType = ResourceCountsComponent.PREFAB_PATH.COMMIT;
         ResourceCountP2.PrefabType = ResourceCountsComponent.PREFAB_PATH.COMMIT;
         ResourceCountP3.PrefabType = ResourceCountsComponent.PREFAB_PATH.COMMIT;
+        
+    }
+    
+    public void Start() {
+        NewEventButton = gameObject.transform.Find("NewEventButton").GetComponent<Button>();
+        EndEventButton = gameObject.transform.Find("EndEventButton").GetComponent<Button>(); 
+        Events = Game.BoardGameObject.GetComponent<Game>().Events;
+        CardBackObject = gameObject.transform.Find("CardBack").gameObject;
+        SetIsFaceDown(IsFaceDown);
+        TitleTMP = gameObject.transform.Find("TitlePanel/TitleTMP").GetComponent<TextMeshProUGUI>();
+        TextTMP  = gameObject.transform.Find("TextPanel/TextTMP").GetComponent<TextMeshProUGUI>();
+        NewEventButton.onClick.AddListener(() => {
+            Debug.Log("safsd");
+            HandleRefresh();
+        }); 
+        EndEventButton.onClick.AddListener(HandleClose); 
         return;
     }
     
     public void SetIsFaceDown(bool faceDown) {
         IsFaceDown = faceDown;
-        CardBackObject.SetActive(!IsFaceDown);
+        CardBackObject.SetActive(IsFaceDown);
         return;
     }
     
     public void HandleRefresh() {
+        Debug.Log("sdf;lgka;sdflg");
         // can set before manually to have ui refresh selected event
         if (EventData == null) {
             // Get random from list for now

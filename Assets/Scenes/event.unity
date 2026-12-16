@@ -559,9 +559,17 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1543824865}
     m_Modifications:
+    - target: {fileID: 350452973869027964, guid: 7048c7aab0a6c16439f6aa2311fa91bb, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 814
+      objectReference: {fileID: 0}
     - target: {fileID: 4700594979587880182, guid: 7048c7aab0a6c16439f6aa2311fa91bb, type: 3}
       propertyPath: m_Name
       value: EventPanel
+      objectReference: {fileID: 0}
+    - target: {fileID: 7147309317938194567, guid: 7048c7aab0a6c16439f6aa2311fa91bb, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 814
       objectReference: {fileID: 0}
     - target: {fileID: 8582413783041815944, guid: 7048c7aab0a6c16439f6aa2311fa91bb, type: 3}
       propertyPath: m_Pivot.x

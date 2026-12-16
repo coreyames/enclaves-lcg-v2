@@ -61,7 +61,7 @@ MonoBehaviour:
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_RaycastPadding: {x: 10, y: 10, z: 10, w: 10}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
@@ -1331,7 +1331,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 827237351585223167, guid: 5bc4fd65699a026488fb8043433a5385, type: 3}
       propertyPath: m_Name
-      value: SuvivalistCountPanel
+      value: SurvivalistCountPanel
       objectReference: {fileID: 0}
     - target: {fileID: 1884448451375544300, guid: 5bc4fd65699a026488fb8043433a5385, type: 3}
       propertyPath: m_text

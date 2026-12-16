@@ -23,7 +23,7 @@ public class ResourceCountsComponent : MonoBehaviour {
     public ValuePanel Stability   { get; set; }
     public ValuePanel Despair     { get; set; }
     public Button RefreshButton   { get; set; }
-    
+     
     public void Start() { 
         Personnel   = gameObject.transform.Find("PersonnelCountPanel")  .GetComponent<ValuePanel>();
         Survivalist = gameObject.transform.Find("SurvivalistCountPanel").GetComponent<ValuePanel>();
@@ -42,8 +42,8 @@ public class ResourceCountsComponent : MonoBehaviour {
         if (PrefabType == PREFAB_PATH.FULL) {
             Ancillary = gameObject.transform.Find("AncillaryCountPanel").GetComponent<ValuePanel>();
             EnergyCap = gameObject.transform.Find("EnergyCapCountPanel").GetComponent<ValuePanel>();         
-            Stability = gameObject.transform.Find("StabilityCountPanel").GetComponent<ValuePanel>();
-            Despair   = gameObject.transform.Find("DespairCountPanel")  .GetComponent<ValuePanel>();
+            Stability = gameObject.transform.Find("StabilityDespairPanel/StabilityCountPanel").GetComponent<ValuePanel>();
+            Despair   = gameObject.transform.Find("StabilityDespairPanel/DespairCountPanel")  .GetComponent<ValuePanel>();
         }
     }
     
