@@ -22,8 +22,7 @@ public class EventComponent : MonoBehaviour {
         ResourceCountP3 = gameObject.transform.Find("ResourceCountP3").GetComponent<ResourceCountsComponent>();
         ResourceCountP1.PrefabType = ResourceCountsComponent.PREFAB_PATH.COMMIT;
         ResourceCountP2.PrefabType = ResourceCountsComponent.PREFAB_PATH.COMMIT;
-        ResourceCountP3.PrefabType = ResourceCountsComponent.PREFAB_PATH.COMMIT;
-        
+        ResourceCountP3.PrefabType = ResourceCountsComponent.PREFAB_PATH.COMMIT; 
     }
     
     public void Start() {
