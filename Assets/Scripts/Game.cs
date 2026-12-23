@@ -7,8 +7,9 @@ using System;
 using static CustomMessage;
 using UnityEngine.EventSystems;
 using System.Linq;
+using Unity.Netcode;
 
-public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDragHandler, 
+public class Game : NetworkBehaviour, IMessageCardToGame, IMessageHandToGame, IDragHandler, 
     IPointerDownHandler, IPointerUpHandler, IBeginDragHandler, IEndDragHandler {
     private readonly string DataPath                   = "data.json";
     private readonly string CardPrefabPath             = "Prefabs/CardPanel";
@@ -28,9 +29,10 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
     public CardComponent CurrentHeldCard                   { get; set; } 
     public ViewCardStackComponent HeldCardParentView       { get; set; }
     public ViewCardStackComponent CurrentHeldHandComponent { get; set; }
-     
+    public NetworkManager NetManager                       { get; set; }
+
     [Serializable]
-    public class Player  {
+    public class Player {
         public string Name                             { get; set; }
         public int ID                                  { get; set; }
         public Card[] Decklist                         { get; set; }
@@ -39,7 +41,7 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
         public CardStackComponent DiscardComponent     { get; set; }
         public ResourceCountsComponent CountsComponent { get; set; }
         public ViewCardStackComponent HandComponent    { get; set; }
-    
+
         public int GetCount(string resourceName) {
             return resourceName switch {
                 "Personnel"   => CountsComponent.Personnel.GetValue(),
@@ -92,9 +94,21 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
         DeckClickMenuPrefab    = Resources.Load<GameObject>(DeckClickMenuPrefabPath);
         DiscardClickMenuPrefab = Resources.Load<GameObject>(DiscardClickMenuPrefabPath);
         BoardGameObject = GameObject.Find("Board");
+        NetManager = GameObject.Find("NetworkManager").GetComponent<NetManager>().Instance;
         return;
     }
 
+    public override void OnNetworkSpawn() {
+    }
+     
+    protected override void OnNetworkPostSpawn() {
+        return;
+    }
+    
+    public override void OnNetworkPreDespawn() {
+        return;
+    }
+     
     public void Start() {
         Vector3 handStartOffset = new(200, -200);
         GameObject p1panel = GameObject.Find("BotLeftPanel");
@@ -302,7 +316,6 @@ public class Game : MonoBehaviour, IMessageCardToGame, IMessageHandToGame, IDrag
         
         CurrentHeldCard     = null;
         HeldCardParentView  = null;
-        // HeldCardParentStack = null;
         return; 
     }
      

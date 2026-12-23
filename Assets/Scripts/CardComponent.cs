@@ -4,8 +4,11 @@ using UnityEngine.EventSystems;
 using HandleDrawEventData = DeckClickMenuPanel.HandleDrawEventData; 
 using static CustomMessage;
 using UnityEngine.UI;
+using System;
+using Unity.Netcode;
 
-public class CardComponent : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler {
+public class CardComponent : NetworkBehaviour, IPointerDownHandler, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler, 
+    IEquatable<CardComponent> {
     public static readonly float DefaultCardScale  = 0.2f;
     public Card CardData            { get; set; }
     public TextMeshProUGUI TitleTMP { get; set; }
@@ -115,5 +118,9 @@ public class CardComponent : MonoBehaviour, IPointerDownHandler, IPointerEnterHa
             }
         }
         return;
+    }
+
+    public bool Equals(CardComponent other) {
+        return false;
     }
 }

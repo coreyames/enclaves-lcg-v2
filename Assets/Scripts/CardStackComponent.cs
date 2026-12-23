@@ -4,10 +4,11 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using HandleDrawEventData = DeckClickMenuPanel.HandleDrawEventData; 
-
 using static CustomMessage;
+using System;
+using Unity.Netcode;
 
-public class CardStackComponent : MonoBehaviour, IPointerClickHandler { 
+public class CardStackComponent : NetworkBehaviour, IPointerClickHandler, IEquatable<CardStackComponent> { 
     public CardComponent TopCard     { get; set; }
     public GameObject CountPanel     { get; set; }
     public GameObject CountTMPObject { get; set; }
@@ -61,7 +62,7 @@ public class CardStackComponent : MonoBehaviour, IPointerClickHandler {
     public void Shuffle() {
         for (int i = Cards.Count - 1; i > 0; i--) {
             Card ci = Cards[i];
-            int j = Random.Range(0, i);
+            int j = UnityEngine.Random.Range(0, i);
             Cards[i] = Cards[j];
             Cards[j] = ci;    
         }
@@ -174,5 +175,9 @@ public class CardStackComponent : MonoBehaviour, IPointerClickHandler {
             ExecuteEvents.Execute<IMessageCardToGame>(Game.BoardGameObject, eventData, (x,y)=>x.RightClickDiscard(MessageData(eventData)));    
         }
         return;
+    }
+
+    public bool Equals(CardStackComponent other) {
+        return false;
     }
 }

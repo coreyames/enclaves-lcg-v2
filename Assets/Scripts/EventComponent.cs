@@ -1,9 +1,11 @@
+using System;
 using System.Collections.Generic;
 using TMPro;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class EventComponent : MonoBehaviour {
+public class EventComponent : NetworkBehaviour, IEquatable<EventComponent> {
     public Event EventData           { get; set; }
     public List<Event> Events        { get; set; }
     public TextMeshProUGUI TitleTMP  { get; set; }
@@ -52,7 +54,7 @@ public class EventComponent : MonoBehaviour {
         // can set before manually to have ui refresh selected event
         if (EventData == null) {
             // Get random from list for now
-            int idx = Random.Range(0, Events.Count);
+            int idx = UnityEngine.Random.Range(0, Events.Count);
             EventData = Events[idx];
         }
         TitleTMP.text = EventData.Title;
@@ -67,5 +69,9 @@ public class EventComponent : MonoBehaviour {
         TextTMP.text  = "";
         SetIsFaceDown(true);
         return;    
+    }
+
+    public bool Equals(EventComponent other) {
+        return false;
     }
 }
