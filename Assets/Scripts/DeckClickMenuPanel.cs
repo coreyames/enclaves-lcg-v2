@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -110,8 +111,7 @@ public class DeckClickMenuPanel : MonoBehaviour, IPointerDownHandler, IPointerUp
             GameObject viewStackObject = Instantiate(ViewCardStackPrefab);
             viewStackObject.transform.SetParent(Game.BoardGameObject.transform);
             viewStackObject.transform.localPosition = gameObject.transform.localPosition;
-            viewStackObject.GetComponent<ViewCardStackComponent>().Cards = ParentDeck.Cards
-                .ConvertAll(Game.BoardGameObject.GetComponent<Game>().CloneCardsListFunc);
+            viewStackObject.GetComponent<ViewCardStackComponent>().Cards = ParentDeck.Cards.CloneViaFakeSerialization();   
             viewStackObject.GetComponent<ViewCardStackComponent>().Player = Player;
             viewStackObject.GetComponent<ViewCardStackComponent>().StackName = "Deck";
             viewStackObject.GetComponent<ViewCardStackComponent>().StackRef = ParentDeck;
@@ -128,9 +128,7 @@ public class DeckClickMenuPanel : MonoBehaviour, IPointerDownHandler, IPointerUp
     
     public void HandleToDiscard() {
         int discardCount =  int.Parse(DiscardValueTMP.text.Trim());
-        Debug.Log(discardCount);
         if (discardCount < 1) return;
-        Debug.Log("here");
         List<Card> cardsToDiscard = ParentDeck.Draw(discardCount);
         cardsToDiscard.ForEach((c) => {
             TargetDiscard.PlaceOnTop(c);

@@ -5,10 +5,10 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using HandleDrawEventData = DeckClickMenuPanel.HandleDrawEventData; 
 using static CustomMessage;
-using System;
 using Unity.Netcode;
+using UnityEngine.UI;
 
-public class CardStackComponent : NetworkBehaviour, IPointerClickHandler, IEquatable<CardStackComponent> { 
+public class CardStackComponent : NetworkBehaviour, IPointerClickHandler {     
     public CardComponent TopCard     { get; set; }
     public GameObject CountPanel     { get; set; }
     public GameObject CountTMPObject { get; set; }
@@ -30,6 +30,7 @@ public class CardStackComponent : NetworkBehaviour, IPointerClickHandler, IEquat
     
     public bool IsTopCardFaceDown { get; private set; } = false;
     public Game.Player Player { get; private set; }
+
 
     public void InitTopCardFaceDown(bool toSet) {
         IsTopCardFaceDown = toSet;
@@ -57,7 +58,7 @@ public class CardStackComponent : NetworkBehaviour, IPointerClickHandler, IEquat
         UpdateStackUI();
         return;
     }
-    
+      
     // done in place - copy if needed before shuffling
     public void Shuffle() {
         for (int i = Cards.Count - 1; i > 0; i--) {
@@ -135,13 +136,13 @@ public class CardStackComponent : NetworkBehaviour, IPointerClickHandler, IEquat
         newCardObject.transform.SetParent(gameObject.transform);
         newCardObject.transform.localPosition = CardLocalLocation;
         TopCard = newCardObject.GetComponent<CardComponent>();
-        TopCard.SetIsFaceDown(IsTopCardFaceDown);
+        TopCard.SetIsFaceDown(IsTopCardFaceDown, false);
         TopCard.CurrentOwner = Player;
         if (Cards.Count > 0) {
-            TopCard.gameObject.SetActive(true);
+            TopCard.GetComponentInChildren<Image>().enabled = true;
             TopCard.CardData = Cards[0];
         } else {
-            TopCard.gameObject.SetActive(false);
+            TopCard.enabled = false;
         }
         if (CountTMPObject != null) {
             CountTMPObject.GetComponent<TextMeshProUGUI>().SetText(""+Cards.Count);
@@ -175,9 +176,5 @@ public class CardStackComponent : NetworkBehaviour, IPointerClickHandler, IEquat
             ExecuteEvents.Execute<IMessageCardToGame>(Game.BoardGameObject, eventData, (x,y)=>x.RightClickDiscard(MessageData(eventData)));    
         }
         return;
-    }
-
-    public bool Equals(CardStackComponent other) {
-        return false;
     }
 }

@@ -1,7 +1,21 @@
-using UnityEngine;
+using System;
+using Unity.Collections;
+using Unity.Netcode;
 
-public class Card : ScriptableObject {
-    public string Title { get; set; }
-    public string Text { get; set; }
-    public string Image { get; set; }
+[Serializable]
+public class Card : INetworkSerializable, IEquatable<Card> {
+    public FixedString64Bytes Title;
+    public FixedString64Bytes Text;
+    public FixedString64Bytes Image;
+
+    public bool Equals(Card other) {
+        return Title == other.Title && Text == other.Text && Image == other.Text;
+    }
+
+    public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter {
+        serializer.SerializeValue(ref Title);
+        serializer.SerializeValue(ref Text);
+        serializer.SerializeValue(ref Image);
+        return;
+    }
 }

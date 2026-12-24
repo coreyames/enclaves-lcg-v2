@@ -6,18 +6,37 @@ using static CustomMessage;
 using UnityEngine.UI;
 using System;
 using Unity.Netcode;
+using Unity.Collections;
 
-public class CardComponent : NetworkBehaviour, IPointerDownHandler, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler, 
-    IEquatable<CardComponent> {
+public class CardComponent : NetworkBehaviour, IPointerDownHandler, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler {
+    
+    [Serializable]
+    public struct CardNetStruct: INetworkSerializeByMemcpy {
+        public FixedString64Bytes Title;
+        public FixedString64Bytes Text;
+        public FixedString64Bytes Image;
+        public bool IsFaceDown;
+        public bool IsSideways;
+    }
+    
     public static readonly float DefaultCardScale  = 0.2f;
     public Card CardData            { get; set; }
     public TextMeshProUGUI TitleTMP { get; set; }
     public TextMeshProUGUI TextTMP  { get; set; }
     public bool IsFaceDown          { get; private set; } = false;
     public bool IsInHand            { get; set; } = false;
-    private GameObject CardBack     { get; set; }
+    public GameObject CardBack     { get; set; }
     public bool IsSideways          { get; set; } = false;
     public Game.Player CurrentOwner { get; set; }
+    public NetworkVariable<CardNetStruct> NV_Card = new();
+    
+    public void Awake() {
+        if (IsServer) {
+            UpdateCardNV_Host();
+        } else {
+            NV_Card.OnValueChanged += UpdateCardLocal;
+        }
+    }
 
     public void Start() {
         CardBack = gameObject.transform.Find("CardBack").gameObject;
@@ -27,14 +46,56 @@ public class CardComponent : NetworkBehaviour, IPointerDownHandler, IPointerEnte
         string text  = "";
         
         if (CardData != null) {
-            title = CardData.Title;
-            text = CardData.Text;
+            title = CardData.Title.ToString();
+            text  = CardData.Text.ToString();
         }
-            
         TitleTMP.SetText(title);
         TextTMP.SetText(text);
-        CardBack.SetActive(IsFaceDown); 
+        CardBack.GetComponent<Image>().enabled = IsFaceDown; 
         return;
+    }
+ 
+    private void UpdateCardLocal(CardNetStruct previous, CardNetStruct current) {
+        if (IsFaceDown != current.IsFaceDown) {
+            SetIsFaceDown(current.IsFaceDown, false);
+        }
+        if (IsSideways != current.IsSideways) {
+            SetIsSideways(current.IsSideways, false);
+        }
+        TitleTMP.SetText(current.Title.ToString());
+        TextTMP.SetText(current.Text.ToString());
+        
+        return;
+    }
+    
+    private void UpdateCardNV_Host() {
+        NV_Card.Value = new() {
+            Title = CardData.Title,
+            Text  = CardData.Text,
+            Image = CardData.Image,
+            IsFaceDown = IsFaceDown,
+            IsSideways = IsSideways
+        };
+        return;
+    }
+    
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)] 
+    private void UpdateCardNV_RPC(CardNetStruct nvCard) {
+        CardNetStruct old = NV_Card.Value;
+        NV_Card.Value = nvCard;
+        UpdateCardLocal(old, nvCard);
+           
+    }
+    
+    private void UpdateCardRPC() {
+        CardNetStruct nvCard = new() {
+            Title = CardData.Title,
+            Text  = CardData.Text,
+            Image = CardData.Image,
+            IsFaceDown = IsFaceDown,
+            IsSideways = IsSideways
+        };
+        UpdateCardNV_RPC(nvCard);    
     }
 
     private CustomData<CustomCardData> MessageData(PointerEventData eventData) {
@@ -62,15 +123,22 @@ public class CardComponent : NetworkBehaviour, IPointerDownHandler, IPointerEnte
         return;
     }
     
-    public void SetIsFaceDown(bool faceDown) {
+    public void SetIsFaceDown(bool faceDown, bool updateNV = true) {
         IsFaceDown = faceDown;
         if (CardBack != null) {
-            CardBack.SetActive(IsFaceDown);
+            CardBack.GetComponent<Image>().enabled = IsFaceDown;
+        }
+        if (updateNV) {
+            if (IsHost) {
+                UpdateCardNV_Host();
+            } else {
+                UpdateCardRPC();
+            }
         }
         return;
     }
     
-    public void SetIsSideways(bool sideways) {
+    public void SetIsSideways(bool sideways, bool updateNV = true) {
         gameObject.GetComponent<RectTransform>().SetPivotWithCounterAdjust(new(0.5f, 0.5f));
         LayoutRebuilder.ForceRebuildLayoutImmediate(gameObject.GetComponent<RectTransform>());
         if (IsSideways && !sideways) {
@@ -79,6 +147,13 @@ public class CardComponent : NetworkBehaviour, IPointerDownHandler, IPointerEnte
         } else if (!IsSideways && sideways) {
             gameObject.transform.Rotate(gameObject.transform.localEulerAngles + new Vector3(0,0,1), -90);
             IsSideways = true;
+        }
+        if (updateNV) {
+            if (IsHost) {
+                UpdateCardNV_Host();
+            } else {
+                UpdateCardRPC();
+            }
         }
     }
 
@@ -118,9 +193,5 @@ public class CardComponent : NetworkBehaviour, IPointerDownHandler, IPointerEnte
             }
         }
         return;
-    }
-
-    public bool Equals(CardComponent other) {
-        return false;
     }
 }

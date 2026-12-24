@@ -1,11 +1,12 @@
 using System.Collections.Generic;
 using TMPro;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using static CustomMessage;
 
-public class ViewCardStackComponent : MonoBehaviour, IPointerDownHandler, IMessageCardToHand {
+public class ViewCardStackComponent : NetworkBehaviour, IPointerDownHandler, IMessageCardToHand {
     private static readonly string CardPrefabPath   = "Prefabs/CardPanel";
     private static readonly float CardOverlapAmount = 0.7f;
     private static readonly int PanelMargin         = 50;
@@ -50,7 +51,7 @@ public class ViewCardStackComponent : MonoBehaviour, IPointerDownHandler, IMessa
         UpdateHandUI();
         return;
     }
-    
+     
     public void HoveredCard(CustomData<CustomCardData> eventData) {
         Transform cardTransform = eventData.CustomDataValue.cardComponent.gameObject.transform;
         HoveredCardOriginalIndex = cardTransform.GetSiblingIndex();
@@ -114,15 +115,18 @@ public class ViewCardStackComponent : MonoBehaviour, IPointerDownHandler, IMessa
             Destroy(oldCards[c].gameObject);
         }
         for (int i = 0; i < Cards.Count; i++) {
+            
             GameObject newCardObject = Instantiate(CardPrefab);
+            CardComponent cardComponent = newCardObject.GetComponent<CardComponent>();
+            
+            cardComponent.gameObject.transform.Find("CardBack").gameObject.GetComponent<Image>().enabled = false;
+            cardComponent.CardData = Cards[i];
+            cardComponent.IsInHand = true;
+            cardComponent.CurrentOwner = Player;
+
             newCardObject.transform.SetParent(gameObject.transform);
             newCardObject.transform.localScale = Vector3.one;
             newCardObject.transform.localPosition = new(PanelMargin + (i*Spacing),-PanelMargin);
-            CardComponent cardComponent = newCardObject.GetComponent<CardComponent>();
-            cardComponent.gameObject.transform.Find("CardBack").gameObject.SetActive(false);
-            cardComponent.CardData = Cards[i];   
-            cardComponent.IsInHand = true;
-            cardComponent.CurrentOwner = Player;
         }
         ResizeHandPanel();
         return;

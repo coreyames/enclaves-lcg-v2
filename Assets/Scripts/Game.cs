@@ -8,6 +8,7 @@ using static CustomMessage;
 using UnityEngine.EventSystems;
 using System.Linq;
 using Unity.Netcode;
+using Unity.VisualScripting;
 
 public class Game : NetworkBehaviour, IMessageCardToGame, IMessageHandToGame, IDragHandler, 
     IPointerDownHandler, IPointerUpHandler, IBeginDragHandler, IEndDragHandler {
@@ -187,17 +188,17 @@ public class Game : NetworkBehaviour, IMessageCardToGame, IMessageHandToGame, ID
             JsonConvert.PopulateObject(eventsJA[i].ToString(), Events[i]);
         }
         for (int i = 0; i < cardsJA.Count; i++) {
-            Cards.Add(ScriptableObject.CreateInstance<Card>());
+            Cards.Add(new());
             JsonConvert.PopulateObject(cardsJA[i].ToString(), Cards[i]);
         }
          
         // test load deck with cardset
-        Player1.DeckComponent.InitCards(Cards.ConvertAll(CloneCardsListFunc));
-        Player2.DeckComponent.InitCards(Cards.ConvertAll(CloneCardsListFunc));
-        Player3.DeckComponent.InitCards(Cards.ConvertAll(CloneCardsListFunc));
-        Player1.HandComponent.Cards = Cards.ConvertAll(CloneCardsListFunc);
-        Player2.HandComponent.Cards = Cards.ConvertAll(CloneCardsListFunc);
-        Player3.HandComponent.Cards = Cards.ConvertAll(CloneCardsListFunc);
+        Player1.DeckComponent.InitCards(Cards.CloneViaFakeSerialization());
+        Player2.DeckComponent.InitCards(Cards.CloneViaFakeSerialization());
+        Player3.DeckComponent.InitCards(Cards.CloneViaFakeSerialization());
+        Player1.HandComponent.Cards = Cards.CloneViaFakeSerialization();
+        Player2.HandComponent.Cards = Cards.CloneViaFakeSerialization();
+        Player3.HandComponent.Cards = Cards.CloneViaFakeSerialization();
         //
         // ready for start here
         //
@@ -205,7 +206,7 @@ public class Game : NetworkBehaviour, IMessageCardToGame, IMessageHandToGame, ID
     }
     
     public Card CloneCardsListFunc(Card card) {
-        Card _card = Card.CreateInstance<Card>();
+        Card _card = new();
         JsonConvert.PopulateObject(JsonConvert.SerializeObject(card), _card);
         return _card;
     }
