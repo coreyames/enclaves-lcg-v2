@@ -1,11 +1,10 @@
-using System;
 using System.Collections.Generic;
 using TMPro;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class EventComponent : NetworkBehaviour, IEquatable<EventComponent> {
+public class EventComponent : NetworkBehaviour {
     public Event EventData           { get; set; }
     public List<Event> Events        { get; set; }
     public TextMeshProUGUI TitleTMP  { get; set; }
@@ -17,7 +16,9 @@ public class EventComponent : NetworkBehaviour, IEquatable<EventComponent> {
     public ResourceCountsComponent ResourceCountP1 { get; set; }
     public ResourceCountsComponent ResourceCountP2 { get; set; }
     public ResourceCountsComponent ResourceCountP3 { get; set; }
-    
+    public NetworkVariable<Event> NV_Event = new();
+   
+     
     public void Awake() {
         ResourceCountP1 = gameObject.transform.Find("ResourceCountP1").GetComponent<ResourceCountsComponent>();
         ResourceCountP2 = gameObject.transform.Find("ResourceCountP2").GetComponent<ResourceCountsComponent>();
@@ -36,10 +37,20 @@ public class EventComponent : NetworkBehaviour, IEquatable<EventComponent> {
         TitleTMP = gameObject.transform.Find("TitlePanel/TitleTMP").GetComponent<TextMeshProUGUI>();
         TextTMP  = gameObject.transform.Find("TextPanel/TextTMP").GetComponent<TextMeshProUGUI>();
         NewEventButton.onClick.AddListener(() => {
-            Debug.Log("safsd");
-            HandleRefresh();
+            if (IsHost) {
+                HandleRefreshNV_Host();
+            } else {
+                HandleRefreshRPC();
+            }
         }); 
         EndEventButton.onClick.AddListener(HandleClose); 
+        return;
+    }
+    
+    public override void OnNetworkSpawn() {
+        if (!IsServer) {
+            NV_Event.OnValueChanged += HandleRefreshLocal;
+        }
         return;
     }
     
@@ -49,29 +60,70 @@ public class EventComponent : NetworkBehaviour, IEquatable<EventComponent> {
         return;
     }
     
-    public void HandleRefresh() {
-        Debug.Log("sdf;lgka;sdflg");
-        // can set before manually to have ui refresh selected event
-        if (EventData == null) {
-            // Get random from list for now
-            int idx = UnityEngine.Random.Range(0, Events.Count);
-            EventData = Events[idx];
+    public void HandleRefreshLocal(Event previous, Event current) {
+        EventData = current;
+        if (EventData != null) {
+            TitleTMP.text = EventData.Title.ToString();
+            TextTMP.text  = EventData.Text.ToString();
+            SetIsFaceDown(false);
+        } else {
+            TitleTMP.text = "";
+            TextTMP.text  = "";
+            SetIsFaceDown(true);
         }
-        TitleTMP.text = EventData.Title;
-        TextTMP.text  = EventData.Text;
-        SetIsFaceDown(false);
         return;    
     }
+    
+    public void HandleRefreshNV_Host() {
+        if (EventData == null) {
+            int idx = Random.Range(0, Events.Count);
+            EventData = Events[idx];
+        }
+        NV_Event.Value = EventData;
+        TitleTMP.text = EventData.Title.ToString();
+        TextTMP.text  = EventData.Text.ToString();
+        SetIsFaceDown(false);
+        return;
+    }
+
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]    
+    public void HandleRefreshNV_RPC(Event current) {
+        EventData = current;
+        NV_Event.Value = EventData;
+        if (EventData != null) {
+            TitleTMP.text = EventData.Title.ToString();
+            TextTMP.text  = EventData.Text.ToString();
+            SetIsFaceDown(false);
+        } else {
+            TitleTMP.text = "";
+            TextTMP.text  = "";
+            SetIsFaceDown(true);
+        }
+    }
+    
+    public void HandleRefreshRPC() {
+        if (EventData == null) {
+            int idx = Random.Range(0, Events.Count);
+            EventData = Events[idx];
+        }
+        TitleTMP.text = EventData.Title.ToString();
+        TextTMP.text  = EventData.Text.ToString();
+        SetIsFaceDown(false);
+        HandleRefreshNV_RPC(EventData);
+            
+    } 
     
     public void HandleClose() {
         EventData = null; 
         TitleTMP.text = "";
         TextTMP.text  = "";
         SetIsFaceDown(true);
+        
+        if (IsHost) {
+           NV_Event.Value = null; 
+        } else {
+            HandleRefreshNV_RPC(null);
+        }
         return;    
-    }
-
-    public bool Equals(EventComponent other) {
-        return false;
     }
 }

@@ -183,11 +183,11 @@ public class Game : NetworkBehaviour, IMessageCardToGame, IMessageHandToGame, ID
         JArray eventsJA = JArray.Parse(contentsJO.GetValue("Events").ToString());
         JArray cardsJA = JArray.Parse(contentsJO.GetValue("Cards").ToString());
         for (int i = 0; i < eventsJA.Count; i++) {
-            Events.Add(Event.CreateInstance<Event>());
+            Events.Add(new());
             JsonConvert.PopulateObject(eventsJA[i].ToString(), Events[i]);
         }
         for (int i = 0; i < cardsJA.Count; i++) {
-            Cards.Add(Card.CreateInstance<Card>());
+            Cards.Add(ScriptableObject.CreateInstance<Card>());
             JsonConvert.PopulateObject(cardsJA[i].ToString(), Cards[i]);
         }
          
