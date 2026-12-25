@@ -99,6 +99,7 @@ public class EventComponent : NetworkBehaviour {
             TextTMP.text  = "";
             SetIsFaceDown(true);
         }
+        return;
     }
     
     public void HandleRefreshRPC() {
@@ -110,7 +111,7 @@ public class EventComponent : NetworkBehaviour {
         TextTMP.text  = EventData.Text.ToString();
         SetIsFaceDown(false);
         HandleRefreshNV_RPC(EventData);
-            
+        return;
     } 
     
     public void HandleClose() {

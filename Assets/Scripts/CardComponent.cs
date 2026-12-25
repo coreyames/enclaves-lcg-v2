@@ -11,12 +11,17 @@ using Unity.Collections;
 public class CardComponent : NetworkBehaviour, IPointerDownHandler, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler {
     
     [Serializable]
-    public struct CardNetStruct: INetworkSerializeByMemcpy {
+    public struct CardNetStruct: INetworkSerializeByMemcpy, IEquatable<CardNetStruct> {
         public FixedString64Bytes Title;
         public FixedString64Bytes Text;
         public FixedString64Bytes Image;
         public bool IsFaceDown;
         public bool IsSideways;
+
+        public readonly bool Equals(CardNetStruct other) {
+            return Title == other.Title && Text == other.Text && Image == other.Image &&
+                   IsFaceDown == other.IsFaceDown && IsSideways == other.IsSideways;
+        }
     }
     
     public static readonly float DefaultCardScale  = 0.2f;
@@ -25,7 +30,7 @@ public class CardComponent : NetworkBehaviour, IPointerDownHandler, IPointerEnte
     public TextMeshProUGUI TextTMP  { get; set; }
     public bool IsFaceDown          { get; private set; } = false;
     public bool IsInHand            { get; set; } = false;
-    public GameObject CardBack     { get; set; }
+    public GameObject CardBack      { get; set; }
     public bool IsSideways          { get; set; } = false;
     public Game.Player CurrentOwner { get; set; }
     public NetworkVariable<CardNetStruct> NV_Card = new();

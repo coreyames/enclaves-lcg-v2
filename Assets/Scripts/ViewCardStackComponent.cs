@@ -1,10 +1,12 @@
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using static CustomMessage;
+using CardNetStruct = CardComponent.CardNetStruct; 
 
 public class ViewCardStackComponent : NetworkBehaviour, IPointerDownHandler, IMessageCardToHand {
     private static readonly string CardPrefabPath   = "Prefabs/CardPanel";
@@ -20,10 +22,84 @@ public class ViewCardStackComponent : NetworkBehaviour, IPointerDownHandler, IMe
     public string StackName                 { get; set; }
     public CardStackComponent StackRef      { get; set; }
     public bool IsHand                      { get; set; } = false;
-    
+    public NetworkList<CardNetStruct> NV_Cards = new();
+
+
     public void Awake() {
         CardPrefab = Resources.Load<GameObject>(CardPrefabPath);   
         TopBarObject = gameObject.transform.Find("TopBar").gameObject;
+        return;
+    }
+    
+    // edit actual nv from self
+    private void ConvertCardListToNV() {
+        NV_Cards.Clear();
+        for (int i = 0; i < Cards.Count; i++) {
+            Card c = Cards[i];
+            NV_Cards.Add(new CardNetStruct(){
+                Title = c.Title,
+                Text  = c.Text,
+                Image = c.Image,
+                IsFaceDown = false,
+                IsSideways = false
+            });     
+        }
+        return;
+    }
+    
+    // create new list of nv contents to be used 
+    private List<CardNetStruct> ConvertCardListToStruct(List<Card> cards) {
+        List<CardNetStruct> newList = new();
+        for (int i = 0; i < cards.Count; i++) {
+            Card c = cards[i];
+            newList.Add(new CardNetStruct(){
+                Title = c.Title,
+                Text  = c.Text,
+                Image = c.Image,
+                IsFaceDown = false,
+                IsSideways = false
+            });     
+        }
+        return newList;
+    }
+    
+    // convert direct from nv to new List<Card>
+    private List<Card> ConvertNetToCardList() {
+        List<Card> newCardList = new();
+        for (int i = 0; i < NV_Cards.Count; i++) {
+            CardNetStruct nvCard = NV_Cards[i];
+            newCardList.Add(new(){
+                Title = nvCard.Title,
+                Text  = nvCard.Text,
+                Image = nvCard.Image    
+            });
+        }
+        return newCardList;
+    }
+    
+    public override void OnNetworkSpawn() {
+        if (IsHost) {
+            ConvertCardListToNV();
+        } else {
+            NV_Cards.OnListChanged += UpdateCardsLocal;
+        } 
+        return;
+    }
+    
+    private void UpdateCardsLocal(NetworkListEvent<CardNetStruct> e) {
+        Cards = ConvertNetToCardList();
+        UpdateHandUI(false);
+        return;
+    }
+     
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+    public void UpdateCardsNV_RPC(CardNetStruct[] list) {
+        NV_Cards.Clear();
+        for (int i = 0; i < list.Count<CardNetStruct>(); i++) {
+            NV_Cards.Add(list[i]);
+        }
+        Cards = ConvertNetToCardList();
+        UpdateHandUI(false); 
         return;
     }
     
@@ -48,7 +124,7 @@ public class ViewCardStackComponent : NetworkBehaviour, IPointerDownHandler, IMe
                 Destroy(gameObject);
             });
         }
-        UpdateHandUI();
+        UpdateHandUI(false);
         return;
     }
      
@@ -108,8 +184,16 @@ public class ViewCardStackComponent : NetworkBehaviour, IPointerDownHandler, IMe
         TopBarObject.GetComponent<RectTransform>().sizeDelta = new(width, 50.0f);
         return;
     }
-    
-    public void UpdateHandUI() {
+
+    public void UpdateHandUI(bool updateNV = true) {
+        if (updateNV) {
+            if (IsHost) {
+                ConvertCardListToNV();
+            } else {
+                UpdateCardsNV_RPC(ConvertCardListToStruct(Cards).ToArray());
+            } 
+        }
+        
         CardComponent[] oldCards = gameObject.GetComponentsInChildren<CardComponent>();
         for (int c = 0; c < oldCards.Length; c ++) {
             Destroy(oldCards[c].gameObject);

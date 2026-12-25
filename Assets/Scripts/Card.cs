@@ -9,7 +9,7 @@ public class Card : INetworkSerializable, IEquatable<Card> {
     public FixedString64Bytes Image;
 
     public bool Equals(Card other) {
-        return Title == other.Title && Text == other.Text && Image == other.Text;
+        return Title == other.Title && Text == other.Text && Image == other.Image;
     }
 
     public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter {

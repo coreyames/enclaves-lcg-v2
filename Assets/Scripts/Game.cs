@@ -98,18 +98,7 @@ public class Game : NetworkBehaviour, IMessageCardToGame, IMessageHandToGame, ID
         NetManager = GameObject.Find("NetworkManager").GetComponent<NetManager>().Instance;
         return;
     }
-
-    public override void OnNetworkSpawn() {
-    }
-     
-    protected override void OnNetworkPostSpawn() {
-        return;
-    }
-    
-    public override void OnNetworkPreDespawn() {
-        return;
-    }
-     
+ 
     public void Start() {
         Vector3 handStartOffset = new(200, -200);
         GameObject p1panel = GameObject.Find("BotLeftPanel");
